@@ -24,7 +24,7 @@ details{margin-top:8px;border-top:1px solid var(--line)}summary{padding:10px 0;f
 <div class="row" id="tools"><button data-t="move">Di chuyển</button><button data-t="pass">Mũi tên</button><button data-t="run">Đường chạy</button><button data-t="zone">Vùng</button><button id="undo">Xoá nét cuối</button><button id="delsel" disabled>Xoá nét được chọn</button></div>
 <div class="row" id="edit" hidden><input id="num" size="3" aria-label="Số áo" placeholder="Số"><input id="name" size="12" aria-label="Tên cầu thủ" placeholder="Tên"><button id="del">Xoá cầu thủ</button></div>
 <div class="row" id="frames"></div>
-<div class="row"><button id="add">+ Bước mới</button><button id="rm">Xoá bước</button><button id="play">▶ Phát</button><button id="rec">Tạo video</button><button id="save" hidden>Lưu video</button></div>
+<div class="row"><button id="add">+ Bước mới</button><button id="rm">Xoá bước</button><button id="play">▶ Phát</button><button id="rec">Tạo video</button><button id="img">Xuất ảnh JPG</button><button id="save" hidden>Lưu video</button></div>
 <div class="row"><button id="sf">Lưu ra file</button></div>
 <div class="row" id="msg" role="status"></div>
 <details open><summary>Chiến thuật đã lưu</summary>
@@ -182,5 +182,14 @@ function list(){
  if(!names.length)$('#lib').textContent='Chưa có chiến thuật nào. Đặt tên rồi bấm “Lưu”.'}
 on('#keep',()=>{const n=$('#title').value.trim();if(!n)return say('Hãy đặt tên chiến thuật trước khi lưu.');const l=readLib();if(Object.hasOwn(l,n)&&S.title!=n&&!twice($('#keep'),'Ghi đè?'))return;S.title=n;l[n]=S;if(writeLib(l)){store();list();say('Đã lưu “'+n+'”.')}});
 list();
+on('#img',async()=>{
+ anim={i:cur,u:1};draw();const url=cv.toDataURL('image/jpeg',.92);anim=null;draw();
+ const bin=atob(url.split(',')[1]),data=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'});
+ const filename=((S.title||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'doi-hinh')+'.jpg';
+ try{
+  if(!window.claude){const file=new File([data],filename,{type:'image/jpeg'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}
+  const d=await saver();if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp.';return}
+  await d.save({filename,data});$('#msg').textContent='Đã gửi yêu cầu lưu ảnh.'}
+ catch(e){if(e.name!='AbortError')$('#msg').textContent='Chưa lưu được ảnh ('+(e.code||e.message)+').'}});
 teams();ui();document.fonts?.ready.then(draw);
 </script>
