@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Bảng chiến thuật bóng đá</title>
+<meta name="claude:search" content="Bảng chiến thuật bóng đá trên sân toàn phần. Kéo thả hai đội và quả bóng, vẽ mũi tên, đường chạy, vùng, dựng pha bóng động và xuất video. Football tactics board.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ee;--card:#fff;--ink:#10251a;--line:#c5d2c8;--on:#146b3a;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1912;--card:#19291f;--ink:#e8f2ea;--line:#344b3b;--on:#2a9457;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1912;--card:#19291f;--ink:#e8f2ea;--line:#344b3b;--on:#2a9457;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:8px}
+canvas{display:block;margin:auto;max-width:100%;max-height:68vh;touch-action:none;border-radius:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 11px}
+button:disabled{opacity:.45}button.on{background:var(--on);color:#fff;border-color:var(--on)}
+input[type=color]{width:48px;padding:3px}input[type=range]{flex:1;border:0;background:none}
+details{margin-top:8px;border-top:1px solid var(--line)}summary{padding:10px 0;font-weight:700}
+[hidden]{display:none!important}
+</style>
+<main>
+<canvas id="c" width="768" height="1140" aria-label="Sân bóng"></canvas>
+<div class="row" id="tools"><button data-t="move">Di chuyển</button><button data-t="pass">Mũi tên</button><button data-t="run">Đường chạy</button><button data-t="zone">Vùng</button><button id="undo">Xoá nét cuối</button><button id="delsel" disabled>Xoá nét được chọn</button></div>
+<div class="row" id="edit" hidden><input id="num" size="3" aria-label="Số áo" placeholder="Số"><input id="name" size="12" aria-label="Tên cầu thủ" placeholder="Tên"><button id="del">Xoá cầu thủ</button></div>
+<div class="row" id="frames"></div>
+<div class="row"><button id="add">+ Bước mới</button><button id="rm">Xoá bước</button><button id="play">▶ Phát</button><button id="rec">Tạo video</button><button id="save" hidden>Lưu video</button></div>
+<div class="row"><button id="sf">Lưu ra file</button></div>
+<div class="row" id="msg" role="status"></div>
+<details open><summary>Chiến thuật đã lưu</summary>
+<div class="row"><input id="title" placeholder="Tên chiến thuật" aria-label="Tên chiến thuật" style="flex:1;min-width:140px"><button id="keep">Lưu</button><button id="reset">Làm lại từ đầu</button></div>
+<div class="row"><button id="imp">Nhập từ file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<div class="row" id="lmsg" role="status"></div><div id="lib"></div></details>
+<details open><summary>Đội bóng và kích thước</summary>
+<div id="teams"></div>
+<div class="row">Cỡ cầu thủ<input type="range" id="ps" min="12" max="44"></div>
+<div class="row">Cỡ bóng<input type="range" id="bs" min="7" max="34"></div>
+<label class="row"><input type="checkbox" id="st" style="min-height:0;width:20px;height:20px">Chia sọc cỏ</label>
+</details>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('#c'),g=cv.getContext('2d'),KEY='tactics-v2';
+function bench(t,m){const c=Math.floor(m/18)%2;return[t?722:-2,60+(m%18)*58+c*29]}
+const out=x=>x<14||x>706,rad=x=>out(x)?Math.min(18,S.ps):S.ps;
+function normalize(v){const n=[0,0];for(const p of v.players){p.slot??=n[p.t]++;for(const f of v.f)if(out(f.p[p.id].at(-1)[0]))f.p[p.id]=[bench(p.t,p.slot)]}}
+function fresh(){
+ const S={n:1,ps:24,bs:14,teams:[{name:'',shirt:'#d62839',text:'#ffffff'},{name:'',shirt:'#1d4ed8',text:'#ffffff'}],players:[],f:[{p:{b:[[360,575]]},d:[]}]};
+ for(let t=0;t<2;t++)for(let i=0;i<11;i++){const id='p'+S.n++;S.players.push({id,t,slot:i,num:String(i+1),name:''});S.f[0].p[id]=[bench(t,i)]}
+ return S}
+let S=fresh(),cur=0,tool='move',sel=null,drag=null,busy=false,anim=null,video=null,selD=null;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.f&&v.players&&v.teams){normalize(v);S=v}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const end=(i,id)=>S.f[i].p[id].at(-1);
+function along(pts,u){
+ const L=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]));let d=L.reduce((a,b)=>a+b,0)*u;
+ for(let i=0;i<L.length;i++){if(d<=L[i]&&L[i]){const k=d/L[i],a=pts[i],b=pts[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}d-=L[i]}
+ return pts.at(-1)}
+function path(pts,color,w,dash,head){
+ g.strokeStyle=g.fillStyle=color;g.lineWidth=w;g.setLineDash(dash);g.lineJoin=g.lineCap='round';g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.stroke();g.setLineDash([]);
+ if(head&&pts.length>1){const b=pts.at(-1),a=[...pts].reverse().find(p=>Math.hypot(b[0]-p[0],b[1]-p[1])>14)||pts[0],r=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.moveTo(b[0]+8*Math.cos(r),b[1]+8*Math.sin(r));for(const s of[2.6,-2.6])g.lineTo(b[0]+22*Math.cos(r+s),b[1]+22*Math.sin(r+s));g.fill()}}
+function circle(x,y,r,fill,stroke){g.beginPath();g.arc(x,y,r,0,7);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=3;g.stroke()}}
+function text(s,x,y,size,color,max){g.fillStyle=color;g.font=`700 ${size}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y,max)}
+function pitch(){
+ g.fillStyle='#45d24f';g.fillRect(-24,0,768,1140);g.fillStyle='#62e264';if(S.stripes!==false)for(let i=0;i<10;i+=2)g.fillRect(-24,50+i*105,768,105);
+ g.strokeStyle='#e9f5ec';g.lineWidth=3;g.strokeRect(20,50,680,1050);path([[20,575],[700,575]],'#e9f5ec',3,[]);
+ circle(360,575,91.5,0,'#e9f5ec');circle(360,575,5,'#e9f5ec');
+ for(const[y,s]of[[50,1],[1100,-1]]){goal(y,s);circle(360,y+110*s,4,'#e9f5ec');g.beginPath();g.arc(360,y,170,s>0?0:Math.PI,s>0?Math.PI:2*Math.PI);g.stroke()}
+ badge(S.teams[0],25);badge(S.teams[1],1120)}
+function goal(y,s){const d=-24*s;g.fillStyle='#ffffff40';g.fillRect(309,y,102,d);g.strokeStyle='#ffffff99';g.lineWidth=1;g.beginPath();for(let x=326;x<411;x+=17){g.moveTo(x,y);g.lineTo(x,y+d)}g.moveTo(309,y+d/2);g.lineTo(411,y+d/2);g.stroke();path([[309,y],[309,y+d],[411,y+d],[411,y]],'#e9f5ec',3,[])}
+function badge(t,y){if(!t.name)return;g.font='italic 800 30px "Be Vietnam Pro",sans-serif';const w=Math.min(250,g.measureText(t.name).width+36);g.beginPath();g.roundRect?g.roundRect(20,y-19,w,38,12):g.rect(20,y-19,w,38);g.fillStyle=t.shirt;g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fillStyle=t.text;g.textAlign='left';g.textBaseline='middle';g.fillText(t.name,38,y+1,w-32)}
+function draw(){
+ const i=anim?anim.i:cur,u=anim?anim.u:1,F=S.f[i];
+ const at=id=>i&&anim?along([end(i-1,id),...F.p[id]],u):F.p[id].at(-1);
+ g.setTransform(1,0,0,1,24,0);pitch();
+ for(const d of F.d){
+  if(d==selD&&!anim){if(d.k=='zone'){const[a,b]=[d.pts[0],d.pts.at(-1)];g.strokeStyle='#00e5ff';g.lineWidth=12;g.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}else path(line(d),'#00e5ff',15,[])}
+  if(d.k=='zone'){const[a,b]=[d.pts[0],d.pts.at(-1)];g.fillStyle='#ffe14d55';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);g.strokeStyle='#ffe14d';g.lineWidth=3;g.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
+  else path(line(d),d.k=='pass'?'#fff':'#ffe14d',5,d.k=='run'?[14,12]:[],true)}
+ if(!anim&&i)for(const id in F.p){const p=[end(i-1,id),...F.p[id]];path(p,'#ffffff66',3,[5,9])}
+ for(const p of S.players){const[x,y]=at(p.id),t=S.teams[p.t],r=rad(x);circle(x,y,r,t.shirt,sel==p.id&&!anim?'#ffe14d':'#fff');text(p.num,x,y+1,r,t.text,r*1.7);if(p.name){g.shadowColor='#000';g.shadowBlur=5;text(p.name,x,y+r+(out(x)?9:13),out(x)?13:18,'#fff',out(x)?44:150);g.shadowBlur=0}}
+ const[x,y]=at('b'),r=S.bs;circle(x,y,r,'#fff','#111');circle(x,y,r*.35,'#111');for(let k=0;k<5;k++)circle(x+r*.75*Math.cos(k*1.257),y+r*.75*Math.sin(k*1.257),r*.16,'#111')}
+const line=d=>d.k=='pass'?[d.pts[0],d.pts.at(-1)]:d.pts;
+function segDist(q,a,b){const x=b[0]-a[0],y=b[1]-a[1],k=Math.max(0,Math.min(1,((q[0]-a[0])*x+(q[1]-a[1])*y)/(x*x+y*y||1)));return Math.hypot(q[0]-a[0]-k*x,q[1]-a[1]-k*y)}
+function hitShape(q){return[...S.f[cur].d].reverse().find(d=>{if(d.k=='zone'){const a=d.pts[0],b=d.pts.at(-1);return q[0]>=Math.min(a[0],b[0])&&q[0]<=Math.max(a[0],b[0])&&q[1]>=Math.min(a[1],b[1])&&q[1]<=Math.max(a[1],b[1])}const p=line(d);return p.slice(1).some((b,i)=>segDist(q,p[i],b)<24)})||null}
+function ui(){
+ if(!S.f[cur].d.includes(selD))selD=null;$('#delsel').disabled=!selD;
+ document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==tool));
+ const p=S.players.find(p=>p.id==sel);$('#edit').hidden=!p;if(p){$('#num').value=p.num;$('#name').value=p.name}
+ $('#frames').replaceChildren(...S.f.map((_,i)=>{const b=document.createElement('button');b.textContent='Bước '+(i+1);b.className=i==cur?'on':'';b.onclick=()=>{if(!busy){cur=i;ui()}};return b}));
+ draw()}
+function changed(){video=null;$('#save').hidden=true;store();ui()}
+const pt=e=>{const r=cv.getBoundingClientRect();return[Math.max(-24,Math.min(744,(e.clientX-r.left)*768/r.width-24)),Math.max(0,Math.min(1140,(e.clientY-r.top)*1140/r.height))]};
+const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+cv.onpointerdown=e=>{
+ if(busy||drag)return;cv.setPointerCapture(e.pointerId);const q=pt(e);
+ if(tool=='move'){
+  const hit=['b',...S.players.map(p=>p.id).reverse()].find(id=>near(q,end(cur,id))<Math.max(30,(id=='b'?S.bs:rad(end(cur,id)[0]))+6));
+  sel=hit&&hit!='b'?hit:null;selD=hit?null:hitShape(q);if(hit){const c=end(cur,hit);drag={id:hit,start:q,off:[c[0]-q[0],c[1]-q[1]],moved:false}}ui()}
+ else{drag={shape:{k:tool,pts:[q]}};S.f[cur].d.push(drag.shape)}};
+cv.onpointermove=e=>{
+ if(!drag)return;const q=pt(e);
+ if(drag.shape){drag.shape.pts.push(q);return draw()}
+ if(!drag.moved&&near(q,drag.start)<6)return;
+ const P=S.f[cur].p,n=[q[0]+drag.off[0],q[1]+drag.off[1]];
+ if(!drag.moved){drag.moved=true;P[drag.id]=[n]}
+ else if(cur&&(P[drag.id].length<2||near(P[drag.id].at(-2),n)>14))P[drag.id].push(n);
+ else P[drag.id][P[drag.id].length-1]=n;
+ draw()};
+cv.onpointerup=cv.onpointercancel=()=>{if(!drag)return;const s=drag.shape,m=S.players.find(p=>p.id==drag.id);if(m&&drag.moved&&out(end(cur,m.id)[0]))S.f[cur].p[m.id]=[bench(m.t,m.slot)];if(s){if(s.pts.every(p=>near(p,s.pts[0])<10)){S.f[cur].d.pop();selD=hitShape(s.pts[0])}else selD=null}drag=null;changed()};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;sel=null;ui()});
+const on=(id,fn)=>$(id).onclick=()=>{if(!busy)fn()};
+on('#undo',()=>{S.f[cur].d.pop();changed()});
+on('#delsel',()=>{S.f[cur].d=S.f[cur].d.filter(d=>d!=selD);selD=null;changed()});
+on('#add',()=>{const p={};for(const id in S.f[cur].p)p[id]=[end(cur,id)];S.f.splice(++cur,0,{p,d:[]});tool='move';changed();$('#msg').textContent='Kéo cầu thủ và bóng đến vị trí mới theo đúng đường muốn đi.'});
+on('#rm',()=>{if(S.f.length>1){S.f.splice(cur,1);cur=Math.max(0,cur-1);changed()}});
+on('#del',()=>{S.players=S.players.filter(p=>p.id!=sel);S.f.forEach(f=>delete f.p[sel]);sel=null;changed()});
+for(const k of['num','name'])$('#'+k).oninput=e=>{const p=S.players.find(p=>p.id==sel);if(p){p[k]=e.target.value;video=null;$('#save').hidden=true;store();draw()}};
+let armed=false;
+on('#reset',()=>{if(!armed){armed=true;$('#reset').textContent='Bấm lần nữa để xoá hết';return}armed=false;$('#reset').textContent='Làm lại từ đầu';S=fresh();cur=0;sel=null;teams();changed()});
+function teams(){
+ $('#title').value=S.title||'';$('#st').checked=S.stripes!==false;$('#ps').value=S.ps;$('#bs').value=S.bs;
+ $('#teams').replaceChildren(...S.teams.map((t,i)=>{
+  const row=document.createElement('div');row.className='row';
+  for(const[k,type,label]of[['name','text','Tên đội'],['shirt','color','Màu áo'],['text','color','Màu chữ']]){
+   const l=document.createElement('label'),x=document.createElement('input');x.type=type;x.value=t[k];if(type=='text')x.size=11;x.setAttribute('aria-label',label);if(type=='text')x.placeholder=label;
+   x.oninput=()=>{t[k]=x.value;changed()};l.append(type=='color'?label+' ':'',x);row.append(l)}
+  const b=document.createElement('button');b.textContent='+ Cầu thủ';
+  b.onclick=()=>{if(busy)return;const id='p'+S.n++,mine=S.players.filter(p=>p.t==i);let m=0;while(mine.some(p=>p.slot==m))m++;S.players.push({id,t:i,slot:m,num:String(mine.length+1),name:''});const q=bench(i,m);S.f.forEach(f=>f.p[id]=[q]);sel=id;tool='move';changed()};
+  row.append(b);return row}))}
+for(const k of['ps','bs'])$('#'+k).oninput=e=>{S[k]=+e.target.value;changed()};
+function run(hold){return new Promise(done=>{
+ const n=S.f.length-1,T=1300;let t0;
+ const step=now=>{t0??=now;const t=Math.max(0,now-t0-hold),i=Math.min(n,Math.floor(t/T)+1);anim={i,u:Math.min(1,(t-(i-1)*T)/T)};draw();
+  if(t<n*T+hold)requestAnimationFrame(step);else done()};
+ requestAnimationFrame(step)})}
+const ready=()=>{if(S.f.length<2){$('#msg').textContent='Bấm “+ Bước mới” rồi kéo cầu thủ hoặc bóng để tạo pha bóng.';return false}return true};
+on('#play',async()=>{if(!ready())return;busy=true;sel=null;ui();await run(300);anim=null;busy=false;ui()});
+on('#rec',async()=>{
+ if(!ready())return;
+ if(!window.MediaRecorder||!cv.captureStream){$('#msg').textContent='Trình duyệt này không quay được video. Hãy mở trang bằng Safari hoặc Chrome bản mới.';return}
+ busy=true;sel=null;$('#save').hidden=true;$('#msg').textContent='Đang tạo video, giữ màn hình mở…';
+ try{
+  anim={i:1,u:0};draw();
+  const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),stream=cv.captureStream(30),r=new MediaRecorder(stream,type?{mimeType:type}:{}),parts=[];
+  r.ondataavailable=e=>parts.push(e.data);const stopped=new Promise(a=>r.onstop=a);
+  r.start();await run(1000);r.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
+  const mime=r.mimeType||type||'video/webm';video={data:new Blob(parts,{type:mime}),filename:'pha-bong.'+(mime.includes('mp4')?'mp4':'webm')};
+  $('#save').hidden=false;$('#msg').textContent='Video đã xong. Bấm “Lưu video”.'
+ }catch(e){$('#msg').textContent='Không tạo được video trên trình duyệt này.'}
+ anim=null;busy=false;ui()});
+on('#save',async()=>{
+ if(!video)return;
+ try{const d=await saver();if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp. Hãy đăng nhập Claude và mở lại trang.';return}await d.save(video);$('#msg').textContent='Đã gửi yêu cầu lưu video.'}
+ catch(e){$('#msg').textContent='Chưa lưu được video ('+(e.code||e.message)+').'}});
+$('#st').onchange=e=>{S.stripes=e.target.checked;changed()};
+on('#sf',async()=>{
+ try{const d=await saver();if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp. Hãy đăng nhập Claude và mở lại trang.';return}
+ await d.save({filename:((S.title||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'chien-thuat')+'.json',data:new Blob([JSON.stringify(S)],{type:'application/json'})});$('#msg').textContent='Đã gửi yêu cầu lưu file.'}
+ catch(e){$('#msg').textContent='Chưa lưu được file ('+(e.code||e.message)+').'}});
+async function saver(){
+ if(window.claude)return window.claude.use('downloads');
+ return{save:({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}}
+on('#imp',()=>$('#file').click());
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;
+ let v;try{v=JSON.parse(await f.text());if(v.teams.length!=2||!v.f.length||!v.f.every(s=>s.d&&s.p.b.length&&v.players.every(p=>s.p[p.id].length)))throw 0;normalize(v)}catch(x){return say('File này không phải file chiến thuật của app.')}
+ const l=readLib(),base=String(v.title||f.name.replace(/\.json$/i,''));let n=base,k=2;while(Object.hasOwn(l,n))n=base+' ('+k+++')';
+ v.title=n;l[n]=v;if(!writeLib(l))return;S=JSON.parse(JSON.stringify(v));cur=0;sel=selD=null;teams();changed();list();say('Đã nhập và mở “'+n+'”.')};
+const LIB='tactics-lib',say=s=>$('#lmsg').textContent=s;
+const readLib=()=>{try{return JSON.parse(localStorage.getItem(LIB))||{}}catch(e){return{}}};
+const writeLib=l=>{try{localStorage.setItem(LIB,JSON.stringify(l));return true}catch(e){say('Máy không cho lưu (bộ nhớ đầy hoặc bị chặn).');return false}};
+const same=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
+function twice(b,label){if(b.dataset.armed)return true;const old=b.textContent;b.dataset.armed=1;b.textContent=label;setTimeout(()=>{delete b.dataset.armed;b.textContent=old},3000);return false}
+function list(){
+ const l=readLib(),names=Object.keys(l).sort((a,b)=>a.localeCompare(b,'vi'));
+ $('#lib').replaceChildren(...names.map(n=>{
+  const row=document.createElement('div'),s=document.createElement('span'),o=document.createElement('button'),x=document.createElement('button');
+  row.className='row';s.textContent=n;s.style.cssText='flex:1;overflow-wrap:anywhere';o.textContent='Mở';x.textContent='Xoá';
+  o.onclick=()=>{if(busy)return;const saved=readLib();if(!Object.values(saved).some(v=>same(v,S))&&!twice(o,'Bỏ phần chưa lưu?'))return;S=saved[n];normalize(S);cur=0;sel=selD=null;teams();changed();say('Đã mở “'+n+'”.')};
+  x.onclick=()=>{if(!twice(x,'Xoá thật?'))return;const v=readLib();delete v[n];if(writeLib(v)){list();say('Đã xoá “'+n+'”.')}};
+  row.append(s,o,x);return row}));
+ if(!names.length)$('#lib').textContent='Chưa có chiến thuật nào. Đặt tên rồi bấm “Lưu”.'}
+on('#keep',()=>{const n=$('#title').value.trim();if(!n)return say('Hãy đặt tên chiến thuật trước khi lưu.');const l=readLib();if(Object.hasOwn(l,n)&&S.title!=n&&!twice($('#keep'),'Ghi đè?'))return;S.title=n;l[n]=S;if(writeLib(l)){store();list();say('Đã lưu “'+n+'”.')}});
+list();
+teams();ui();document.fonts?.ready.then(draw);
+</script>
