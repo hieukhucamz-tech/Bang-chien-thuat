@@ -70,14 +70,15 @@ function goal(y,s){const d=-24*s;g.fillStyle='#ffffff40';g.fillRect(309,y,102,d)
 function badge(t,y){if(!t.name)return;g.font='italic 800 30px "Be Vietnam Pro",sans-serif';const w=Math.min(250,g.measureText(t.name).width+36);g.beginPath();g.roundRect?g.roundRect(20,y-19,w,38,12):g.rect(20,y-19,w,38);g.fillStyle=t.shirt;g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fillStyle=t.text;g.textAlign='left';g.textBaseline='middle';g.fillText(t.name,38,y+1,w-32)}
 function draw(){
  const i=anim?anim.i:cur,u=anim?anim.u:1,F=S.f[i];
- const at=id=>i&&anim?along([end(i-1,id),...F.p[id]],u):F.p[id].at(-1);
+ const route=id=>[end(i-1,id),end(i,id)];
+ const at=id=>i&&anim?along(route(id),u):F.p[id].at(-1);
  g.setTransform(1,0,0,1,24,0);pitch();
  for(const d of F.d){
   if(d==selD&&!anim){if(d.k=='zone'){const[a,b]=[d.pts[0],d.pts.at(-1)];g.strokeStyle='#00e5ff';g.lineWidth=12;g.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}else path(line(d),'#00e5ff',15,[])}
   if(d.k=='zone'){const[a,b]=[d.pts[0],d.pts.at(-1)];g.fillStyle='#ffe14d55';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);g.strokeStyle='#ffe14d';g.lineWidth=3;g.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
   else path(line(d),d.k=='pass'?'#fff':'#ffe14d',5,d.k=='run'?[14,12]:[],true)}
- if(!anim&&i)for(const id in F.p){const p=[end(i-1,id),...F.p[id]];path(p,'#ffffff66',3,[5,9])}
- for(const p of S.players){const[x,y]=at(p.id),t=S.teams[p.t],r=rad(x);circle(x,y,r,t.shirt,sel==p.id&&!anim?'#ffe14d':'#fff');text(p.num,x,y+1,r,t.text,r*1.7);if(p.name){g.shadowColor='#000';g.shadowBlur=5;text(p.name,x,y+r+(out(x)?9:13),out(x)?13:18,'#fff',out(x)?44:150);g.shadowBlur=0}}
+ if(!anim&&i)for(const id in F.p){const p=route(id);path(p,'#ffffff66',3,[5,9])}
+ for(const p of S.players){const[x,y]=at(p.id),t=S.teams[p.t],r=rad(x);circle(x,y,r,t.shirt,sel==p.id&&!anim?'#ffe14d':'#fff');text(p.num,x,y+1,r*1.15,t.text,r*1.85);if(p.name){g.shadowColor='#000';g.shadowBlur=5;text(p.name,x,y+r+(out(x)?9:13),out(x)?15:20.7,'#fff',out(x)?44:150);g.shadowBlur=0}}
  const[x,y]=at('b'),r=S.bs;circle(x,y,r,'#fff','#111');circle(x,y,r*.35,'#111');for(let k=0;k<5;k++)circle(x+r*.75*Math.cos(k*1.257),y+r*.75*Math.sin(k*1.257),r*.16,'#111')}
 const line=d=>d.k=='pass'?[d.pts[0],d.pts.at(-1)]:d.pts;
 function segDist(q,a,b){const x=b[0]-a[0],y=b[1]-a[1],k=Math.max(0,Math.min(1,((q[0]-a[0])*x+(q[1]-a[1])*y)/(x*x+y*y||1)));return Math.hypot(q[0]-a[0]-k*x,q[1]-a[1]-k*y)}
