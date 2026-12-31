@@ -179,7 +179,13 @@ body.drawer-open .panel{transform:translateX(0);visibility:visible;transition:tr
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .actions button{min-height:50px}
 .actions .wide{grid-column:1/-1}
-#composite,#shareVideo{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:750}
+#composite,#saveGallery{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:750}
+/* khung chọn nơi lưu hiện sau khi tạo xong ảnh/video */
+.savebox{margin-top:10px;padding:11px;border:1px solid var(--line2);border-radius:15px;background:var(--input-bg)}
+#saveTitle{margin:0 0 9px;font-weight:700;font-size:15px}
+.saveactions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.saveactions button{min-height:52px;font-size:14px;padding:7px 6px}
+.save-note{margin:9px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
 #frames{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 #frames button{border-radius:999px;min-height:42px;padding:5px 14px}
 #frames button.on{background:var(--accent-grad);border-color:transparent;color:#fff}
@@ -310,9 +316,15 @@ label.row{cursor:pointer;font-weight:500}
     <div class="actions">
       <button id="rec">Tạo video</button>
       <button id="img">Ảnh bước này</button>
-      <button id="shareVideo" hidden>Chia sẻ video</button>
-      <button id="save" hidden>Lưu video</button>
       <button id="composite" class="wide">Ảnh tổng hợp các bước</button>
+    </div>
+    <div class="savebox" id="saveBox" hidden>
+      <p id="saveTitle">Đã tạo xong — chọn nơi lưu:</p>
+      <div class="saveactions">
+        <button id="saveGallery">Lưu vào Thư viện ảnh</button>
+        <button id="saveChoose">Chọn nơi lưu</button>
+      </div>
+      <p class="save-note" id="saveNote"></p>
     </div>
     <div class="row" id="msg" role="status"></div>
   </section>
@@ -351,6 +363,7 @@ label.row{cursor:pointer;font-weight:500}
       <li>Chạm thẳng vào cầu thủ để sửa số áo và tên.</li>
       <li>Khi kéo, cầu thủ tự hút nhẹ vào hàng ngang hoặc hàng dọc của người gần nhất; đường gióng chỉ hiện lúc căn hàng.</li>
       <li>Nhân bản bước giữ nguyên vị trí cầu thủ và bóng, không giữ nét vẽ.</li>
+      <li>Sau khi tạo ảnh hoặc video, chọn “Lưu vào Thư viện ảnh” trên điện thoại (rồi chọn “Lưu ảnh”/“Lưu video” trong bảng hiện lên), hoặc “Chọn nơi lưu” trên máy tính để chọn thư mục và tên file.</li>
     </ul>
   </section>
 </aside>
@@ -411,7 +424,7 @@ function fresh(){
  for(let t=0;t<2;t++)for(let i=0;i<11;i++){const id='p'+S.n++;S.players.push({id,t,slot:i,num:String(i+1),name:''});S.f[0].p[id]=[bench(t,i)]}
  return S}
 let S=fresh(),cur=0,tool='move',sel=null,selD=null,drag=null,pending=null,
-    busy=false,anim=null,video=null,snapId=null,hintFlash='',align=null,editorOpen=false;
+    busy=false,anim=null,lastExport=null,snapId=null,hintFlash='',align=null,editorOpen=false;
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.f&&v.players&&v.teams){normalize(v);S=v}}catch(e){}
 const end=(i,id)=>S.f[i].p[id].at(-1);
 /* điểm hiệu lực của một nét: chân luôn trùng đúng tâm cầu thủ được neo */
@@ -433,12 +446,14 @@ function record(key){
  if(key&&key===coalKey&&now-coalAt<900&&hi===history.length-1)history[hi]=snapshot();
  else{history.length=hi+1;history.push(snapshot());if(history.length>51)history.shift();hi=history.length-1}
  coalKey=key||'';coalAt=now}
-function clearVideo(){video=null;const a=$('#save'),b=$('#shareVideo');if(a)a.hidden=true;if(b)b.hidden=true}
-function changed(){clearVideo();store();ui()}
+/* ảnh/video vừa tạo chỉ còn đúng với trạng thái lúc tạo; sửa chiến thuật
+   xong thì bỏ khung chọn nơi lưu để không lưu nhầm bản cũ */
+function clearExport(){lastExport=null;const b=$('#saveBox');if(b)b.hidden=true}
+function changed(){clearExport();store();ui()}
 function commit(key){record(key);changed()}
 function restore(entry){
  S=JSON.parse(entry.s);normalize(S);cur=Math.min(entry.cur,S.f.length-1);
- sel=selD=null;pending=null;drag=null;snapId=null;hintFlash='';align=null;editorOpen=false;clearVideo();
+ sel=selD=null;pending=null;drag=null;snapId=null;hintFlash='';align=null;editorOpen=false;clearExport();
  document.body.classList.remove('dragging');
  teams();store();ui()}
 function doUndo(){
@@ -797,8 +812,7 @@ function ui(){
  $('#nextStep').disabled=cur>=S.f.length-1;
  $('#rm').disabled=S.f.length<=1;
  $('#speedVal').textContent=String(S.speed||1).replace('.',',')+'×';
- $('#save').hidden=!video;
- $('#shareVideo').hidden=!video;
+ $('#saveBox').hidden=!lastExport;
  $('#frames').replaceChildren(...S.f.map((_,i)=>{
   const b=document.createElement('button');b.textContent='Bước '+(i+1);
   b.className=i==cur?'on':'';b.setAttribute('aria-pressed',i==cur);
@@ -1047,11 +1061,11 @@ on('#del',()=>{
  S.f.forEach(f=>delete f.p[sel]);sel=null;editorOpen=false;commit()});
 for(const k of['num','name'])$('#'+k).oninput=e=>{
  const p=S.players.find(p=>p.id==sel);
- if(p){p[k]=e.target.value;clearVideo();record(k+':'+sel);store();ui()}};
+ if(p){p[k]=e.target.value;clearExport();record(k+':'+sel);store();ui()}};
 $('#closeEdit').onclick=()=>{editorOpen=false;ui()};
 let titleStateTimer=0;
 $('#title').oninput=e=>{
- S.title=e.target.value;clearVideo();record('title');store();ui();
+ S.title=e.target.value;clearExport();record('title');store();ui();
  const el=$('#titleState');el.textContent='Đã đồng bộ';
  e.target.closest('.titlewrap').classList.add('synced');
  clearTimeout(titleStateTimer);
@@ -1113,7 +1127,7 @@ on('#rec',async()=>{
  if(!ready())return;
  if(!window.MediaRecorder||!cv.captureStream){
   $('#msg').textContent='Trình duyệt này không quay được video. Hãy mở trang bằng Safari hoặc Chrome bản mới.';return}
- pending=null;snapId=null;align=null;editorOpen=false;busy=true;clearVideo();
+ pending=null;snapId=null;align=null;editorOpen=false;busy=true;clearExport();
  $('#msg').textContent='Đang tạo video, giữ màn hình mở…';ui();
  try{
   anim={i:1,u:0};draw();
@@ -1125,36 +1139,76 @@ on('#rec',async()=>{
   r.start();await run(1000);r.stop();await stopped;
   stream.getTracks().forEach(t=>t.stop());
   const mime=r.mimeType||type||'video/webm';
-  video={data:new Blob(parts,{type:mime}),filename:baseName('pha-bong')+'.'+(mime.includes('mp4')?'mp4':'webm')};
-  $('#msg').textContent='Video đã xong. Bấm “Chia sẻ video” để gửi thẳng, hoặc “Lưu video”.'
+  presentExport(new Blob(parts,{type:mime}),
+   baseName('pha-bong')+'.'+(mime.includes('mp4')?'mp4':'webm'),mime,'video','Video')
  }catch(e){$('#msg').textContent='Không tạo được video trên trình duyệt này.'}
  anim=null;busy=false;ui()});
 
 const baseName=fallback=>((S.title||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||fallback);
-async function shareOrSave(data,filename,type,okText){
- const file=new File([data],filename,{type});
- if(navigator.canShare&&navigator.canShare({files:[file]})){
-  await navigator.share({files:[file],title:S.title||filename});
-  $('#msg').textContent=okText;return}
- const d=await saver();
- if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp.';return}
- await d.save({filename,data});$('#msg').textContent=okText}
+/* ===== chọn nơi lưu sau khi tạo ảnh/video =====
+   Hai lựa chọn rõ ràng cho cả ảnh bước này, ảnh tổng hợp và video:
+   (1) "Lưu vào Thư viện ảnh" cho điện thoại: mở bảng chia sẻ của máy
+       (navigator.share kèm file), nơi chọn "Lưu ảnh"/"Lưu video" —
+       trình duyệt web không ghi thẳng vào Thư viện ảnh được.
+   (2) "Chọn nơi lưu" cho máy tính: hộp chọn thư mục/tên file
+       (showSaveFilePicker); trình duyệt không hỗ trợ thì tải xuống
+       thư mục mặc định và báo rõ. Huỷ chọn/huỷ chia sẻ không báo lỗi. */
+function presentExport(data,filename,type,kind,label){
+ lastExport={data,filename,type:(type||data.type||'application/octet-stream').split(';')[0],kind};
+ $('#saveTitle').textContent=label+' đã xong — chọn nơi lưu:';
+ $('#saveNote').textContent='Điện thoại: bấm “Lưu vào Thư viện ảnh” rồi chọn “'+
+  (kind=='video'?'Lưu video':'Lưu ảnh')+'” trong bảng hiện lên (trình duyệt web '+
+  'không ghi thẳng vào Thư viện ảnh được). Máy tính: bấm “Chọn nơi lưu” để '+
+  'chọn thư mục và tên file.';
+ $('#saveBox').hidden=false;
+ $('#msg').textContent=label+' đã xong. Chọn “Lưu vào Thư viện ảnh” (điện thoại) '+
+  'hoặc “Chọn nơi lưu” (máy tính) ở ngay trên.';
+ $('#saveBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
 async function saver(){
  if(window.claude)return window.claude.use('downloads');
  return{save:({filename,data})=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}}
-on('#save',async()=>{
- if(!video)return;
- try{const d=await saver();
+on('#saveGallery',async()=>{
+ if(!lastExport)return;
+ const{data,filename,type,kind}=lastExport;
+ const file=new File([data],filename,{type});
+ if(!(navigator.canShare&&navigator.canShare({files:[file]}))){
+  $('#msg').textContent='Thiết bị/trình duyệt này không mở được bảng “Lưu vào Thư viện ảnh”. '+
+   'Trên điện thoại hãy mở bằng Safari hoặc Chrome bản mới; trên máy tính hãy bấm “Chọn nơi lưu”.';
+  return}
+ try{
+  await navigator.share({files:[file],title:S.title||filename});
+  $('#msg').textContent='Đã xong bảng chia sẻ. Nếu đã chọn “'+
+   (kind=='video'?'Lưu video':'Lưu ảnh')+'”, '+kind+' đã vào Thư viện ảnh.'}
+ catch(e){
+  $('#msg').textContent=e.name=='AbortError'
+   ?'Đã huỷ lưu vào Thư viện ảnh.'
+   :'Chưa mở được bảng lưu vào Thư viện ảnh. Hãy thử “Chọn nơi lưu”.'}});
+on('#saveChoose',async()=>{
+ if(!lastExport)return;
+ const{data,filename,type,kind}=lastExport;
+ if(typeof window.showSaveFilePicker=='function'){
+  try{
+   const accept={};accept[type]=['.'+filename.split('.').pop().toLowerCase()];
+   const handle=await window.showSaveFilePicker({suggestedName:filename,
+    types:[{description:kind=='video'?'Video':'Ảnh',accept}]});
+   const writable=await handle.createWritable();
+   await writable.write(data);await writable.close();
+   $('#msg').textContent='Đã lưu '+kind+' vào nơi đã chọn: '+(handle.name||filename)+'.';
+   return}
+  catch(e){
+   if(e.name=='AbortError'){$('#msg').textContent='Đã huỷ chọn nơi lưu.';return}
+   /* hộp chọn nơi lưu bị chặn/không dùng được: rơi xuống tải mặc định */}}
+ try{
+  const d=await saver();
   if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp. Hãy đăng nhập Claude và mở lại trang.';return}
-  await d.save(video);$('#msg').textContent='Đã gửi yêu cầu lưu video.'}
- catch(e){$('#msg').textContent='Chưa lưu được video ('+(e.code||e.message)+').'}});
-on('#shareVideo',async()=>{
- if(!video)return;
- try{await shareOrSave(video.data,video.filename,video.data.type||'video/mp4','Đã mở chia sẻ video.')}
- catch(e){if(e.name!='AbortError')$('#msg').textContent='Chưa chia sẻ được video ('+(e.code||e.message)+'). Hãy bấm “Lưu video”.'}});
+  await d.save({filename,data});
+  $('#msg').textContent=window.claude
+   ?'Chế độ xem này không cho chọn thư mục; đã gửi yêu cầu lưu '+kind+' theo cách mặc định.'
+   :'Trình duyệt này không cho chọn thư mục nên đã tải '+kind+' xuống thư mục Tải xuống mặc định.'}
+ catch(e){$('#msg').textContent='Chưa lưu được '+kind+' ('+(e.code||e.message)+'). Hãy thử lại.'}});
 on('#sf',async()=>{
  syncAll();
  try{const d=await saver();
@@ -1163,20 +1217,14 @@ on('#sf',async()=>{
    data:new Blob([JSON.stringify(S)],{type:'application/json'})});
   say('Đã gửi yêu cầu lưu file.')}
  catch(e){say('Chưa lưu được file ('+(e.code||e.message)+').')}});
-on('#img',async()=>{
- anim={i:cur,u:1};draw();
+on('#img',()=>{
+ const step=cur;
+ anim={i:step,u:1};draw();
  const url=cv.toDataURL('image/jpeg',.92);anim=null;draw();
  const bin=atob(url.split(',')[1]),
-       data=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'}),
-       filename=baseName('doi-hinh')+'-buoc-'+(cur+1)+'.jpg';
- try{
-  if(!window.claude){
-   const file=new File([data],filename,{type:'image/jpeg'});
-   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}
-  const d=await saver();
-  if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp.';return}
-  await d.save({filename,data});$('#msg').textContent='Đã gửi yêu cầu lưu ảnh.'}
- catch(e){if(e.name!='AbortError')$('#msg').textContent='Chưa lưu được ảnh ('+(e.code||e.message)+').'}});
+       data=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'});
+ presentExport(data,baseName('doi-hinh')+'-buoc-'+(step+1)+'.jpg',
+  'image/jpeg','ảnh','Ảnh bước '+(step+1))});
 
 /* Ảnh tổng hợp: vẽ lại từng bước vào một ảnh chung, mỗi ô có dải nhãn
    "Bước N" thật rõ ở phía trên sân của bước đó. */
@@ -1213,9 +1261,9 @@ on('#composite',async()=>{
  try{
   $('#msg').textContent='Đang tạo ảnh tổng hợp '+S.f.length+' bước…';
   const data=await compositeBlob();
-  await shareOrSave(data,baseName('chien-thuat')+'-tong-hop-cac-buoc.jpg','image/jpeg',
-   'Đã mở chia sẻ ảnh tổng hợp các bước.')}
- catch(e){if(e.name!='AbortError')$('#msg').textContent='Chưa tạo/chia sẻ được ảnh tổng hợp ('+(e.code||e.message)+').'}});
+  presentExport(data,baseName('chien-thuat')+'-tong-hop-cac-buoc.jpg',
+   'image/jpeg','ảnh','Ảnh tổng hợp các bước')}
+ catch(e){$('#msg').textContent='Chưa tạo được ảnh tổng hợp ('+(e.code||e.message)+').'}});
 /* ===== thư viện chiến thuật đã lưu ===== */
 const say=s=>$('#lmsg').textContent=s;
 const readLib=()=>{try{return JSON.parse(localStorage.getItem(LIB))||{}}catch(e){return{}}};
