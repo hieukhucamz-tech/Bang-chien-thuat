@@ -366,16 +366,12 @@ function pitch(){
  g.strokeRect(20,50,680,1050);
  path([[20,575],[700,575]],'rgba(255,255,255,.95)',3.4);
  circle(360,575,91.5,0,'rgba(233,245,236,.95)');circle(360,575,5,'#e9f5ec');
+ /* Vạch sân 7 như bản gốc: khung thành + lưới, chấm phạt đền,
+    cung tròn lớn bán kính 170 trước khung thành; không vòng cấm chữ nhật sân 11. */
  for(const[y,s]of[[50,1],[1100,-1]]){
   goal(y,s);
-  g.strokeRect(159,s>0?50:935,402,165);
-  g.strokeRect(269,s>0?50:1045,182,55);
   circle(360,y+110*s,4,'#e9f5ec');
-  g.beginPath();
-  if(s>0)g.arc(360,160,91.5,.646,Math.PI-.646);else g.arc(360,990,91.5,Math.PI+.646,2*Math.PI-.646);
-  g.stroke()}
- for(const[x,y,a0]of[[20,50,0],[700,50,Math.PI/2],[700,1100,Math.PI],[20,1100,Math.PI*1.5]]){
-  g.beginPath();g.arc(x,y,11,a0,a0+Math.PI/2);g.stroke()}
+  g.beginPath();g.arc(360,y,170,s>0?0:Math.PI,s>0?Math.PI:2*Math.PI);g.stroke()}
  badge(S.teams[0],25);badge(S.teams[1],1120)}
 function drawShape(d,targets,selected,fi){
  const pts0=shapePts(d,fi);
