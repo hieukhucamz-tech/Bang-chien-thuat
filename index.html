@@ -13,40 +13,38 @@
 :root{
   --bg:#071009;--bg-grad:linear-gradient(165deg,#0d1c11 0%,#071009 46%,#0a1520 100%);
   --glow1:rgba(87,204,30,.20);--glow2:rgba(34,211,238,.10);--glow3:rgba(63,174,10,.13);
-  --card:rgba(20,32,24,.72);--card2:rgba(31,47,37,.88);--ink:#f2f7f2;--muted:#a9c0ab;
-  --line:rgba(140,190,150,.16);--line2:rgba(140,190,150,.28);
+  --card:rgba(20,32,24,.78);--card2:rgba(25,42,32,.96);--ink:#f2f7f2;--muted:#a9c0ab;
+  --line:rgba(140,190,150,.16);--line2:rgba(140,190,150,.30);
   --on:#3fae0a;--on2:#57cc1e;--accent-grad:linear-gradient(180deg,#4cc211,#2f8f06);
   --accent-ink:#d9f2c8;--cyan:#22d3ee;--danger-ink:#fecaca;--danger-line:rgba(248,113,113,.55);
-  --input-bg:rgba(10,18,13,.75);--placeholder:#7d927f;
-  --hint-bg:rgba(87,204,30,.10);--hint-line:rgba(87,204,30,.30);--hint-ink:#dcf3cd;
+  --input-bg:rgba(10,18,13,.78);--placeholder:#7d927f;
+  --hint-bg:rgba(5,18,8,.72);--hint-line:rgba(151,230,120,.35);--hint-ink:#e7f8dc;
   --frame:linear-gradient(160deg,#2e4a36,#14231a 55%,#0e1a12);--frame-line:rgba(160,220,175,.25);
   --pitch-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
   --btn-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05);
-  --msg:#b9d9ad;color-scheme:dark;
+  --msg:#b9d9ad;--bar:#0a140d;color-scheme:dark;
 }
 :root[data-theme="light"]{
   --bg:#e7f2ea;--bg-grad:linear-gradient(165deg,#f4faf5 0%,#e2f0e6 48%,#daedf1 100%);
   --glow1:rgba(87,204,30,.30);--glow2:rgba(34,211,238,.22);--glow3:rgba(63,174,10,.18);
-  --card:rgba(255,255,255,.66);--card2:rgba(255,255,255,.90);--ink:#13251a;--muted:#4d6857;
+  --card:rgba(255,255,255,.72);--card2:rgba(248,252,248,.97);--ink:#13251a;--muted:#4d6857;
   --line:rgba(20,70,40,.14);--line2:rgba(20,70,40,.25);
   --on:#2f9408;--on2:#43b80f;--accent-ink:#1f5c08;--cyan:#0284c7;
   --danger-ink:#b42318;--danger-line:rgba(220,38,38,.45);
-  --input-bg:rgba(255,255,255,.86);--placeholder:#718a79;
-  --hint-bg:rgba(63,174,10,.13);--hint-line:rgba(47,148,8,.35);--hint-ink:#1e4d10;
+  --input-bg:rgba(255,255,255,.88);--placeholder:#718a79;
+  --hint-bg:rgba(8,35,16,.76);--hint-line:rgba(151,230,120,.42);--hint-ink:#eefbe7;
   --frame:linear-gradient(160deg,#2e5c3a,#173d24 55%,#102c1a);--frame-line:rgba(20,70,40,.35);
   --pitch-shadow:0 18px 40px rgba(18,60,35,.28),inset 0 1px 0 rgba(255,255,255,.25);
   --btn-shadow:0 2px 8px rgba(18,60,35,.12),inset 0 1px 0 rgba(255,255,255,.7);
-  --msg:#2c6e12;color-scheme:light;
+  --msg:#2c6e12;--bar:#eef6f0;color-scheme:light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;color:var(--ink);
+  margin:0;color:var(--ink);height:100dvh;overflow:hidden;
   font:16px/1.45 "Be Vietnam Pro",system-ui,-apple-system,sans-serif;
   background:var(--bg-grad);background-color:var(--bg);
-  min-height:100dvh;transition:color .35s ease;
 }
-/* quầng sáng mờ trôi rất chậm sau nền, không lấn sân bóng */
 body::before{
   content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
   background:
@@ -56,195 +54,325 @@ body::before{
   animation:glowdrift 22s ease-in-out infinite alternate;
 }
 @keyframes glowdrift{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.06)}}
-main{
-  position:relative;z-index:1;
-  max-width:560px;margin:auto;padding:10px 10px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+main{position:relative;z-index:1;height:100dvh;padding:0}
+.stage{height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:0}
+/* hai thanh công cụ mỏng trên/dưới, sân chiếm toàn bộ phần còn lại sát mép */
+.topbar,.bottombar{display:flex;align-items:stretch;gap:2px;flex:none;background:var(--bar);padding:3px 4px}
+.topbar{border-bottom:1px solid var(--line2)}
+.bottombar{border-top:1px solid var(--line2);
+  padding-bottom:calc(3px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.topbar button,.bottombar button{background:transparent;border:0;box-shadow:none;border-radius:10px;min-height:42px;padding:2px}
+.bottombar button{min-height:46px}
+.stack{flex-direction:column;gap:1px;font-size:10.5px;font-weight:650;line-height:1.1;color:var(--muted);white-space:nowrap}
+.stack svg{width:19px;height:19px}
+.iconbtn{width:40px;flex:none;padding:0}
+.iconbtn svg{width:22px;height:22px}
+#undo,#redo{width:37px;flex:none}
+#menuBtn{width:auto;flex:none;gap:6px;padding:2px 10px 2px 7px;font-size:14.5px;font-weight:700;color:var(--ink)}
+#menuBtn svg{width:21px;height:21px}
+#videoBtn{color:var(--accent-ink)}
+.titlewrap{position:relative;margin-top:10px}
+#title{width:100%;height:48px;padding-right:12px;font-weight:650}
+.titlewrap.synced #title{padding-right:94px}
+#titleState{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  color:var(--msg);font-size:11.5px;font-weight:650;pointer-events:none;white-space:nowrap;
 }
-.themebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.themebar .label{font:600 15px "Barlow Semi Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.seg{
-  display:flex;gap:4px;padding:4px;border-radius:999px;
-  background:var(--card);border:1px solid var(--line2);
-  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
-  box-shadow:var(--btn-shadow);
-}
-.seg button{min-height:44px;padding:6px 18px;border-radius:999px;border-color:transparent;background:transparent;box-shadow:none;color:var(--muted)}
-.seg button svg{width:19px;height:19px}
-.seg button.on{background:var(--accent-grad);color:#fff;box-shadow:0 4px 14px rgba(63,174,10,.38),inset 0 1px 0 rgba(255,255,255,.25)}
-.stage{min-width:0}
 .pitchwrap{
-  padding:7px;border-radius:26px;
-  background:var(--frame);
-  border:1px solid var(--frame-line);
-  box-shadow:var(--pitch-shadow);
+  position:relative;flex:1;min-height:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#37b00b,#2f9c08 50%,#359f0a);
 }
-canvas{
-  display:block;margin:auto;border-radius:20px;touch-action:none;
-  width:min(100%,calc((100dvh - 308px)*768/1140));
-  min-width:min(100%,300px);height:auto;
-}
+canvas{display:block;touch-action:none;max-width:100%;max-height:100%;background:#2f9c08}
+/* lúc đang kéo: dừng hiệu ứng nền chuyển động để dồn GPU cho đường kéo */
+body.dragging::before{animation-play-state:paused}
+body.dragging #hint{transition:none}
+/* gợi ý ngắn chồng trên sân, tự ẩn; không chiếm chiều cao thường trực */
 #hint{
-  min-height:46px;display:flex;align-items:center;gap:8px;
-  margin-top:10px;padding:9px 13px;border-radius:14px;
-  background:var(--hint-bg);border:1px solid var(--hint-line);
-  color:var(--hint-ink);font-size:14.5px;font-weight:500;
-  backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);
-  transition:background-color .35s ease,color .35s ease,border-color .35s ease;
+  position:absolute;z-index:5;top:8px;left:50%;transform:translate(-50%,-6px);
+  max-width:min(88%,520px);padding:5px 12px;white-space:nowrap;border-radius:999px;
+  background:var(--hint-bg);border:1px solid var(--hint-line);color:var(--hint-ink);
+  font-size:12px;line-height:1.3;font-weight:600;text-align:center;pointer-events:none;
+  opacity:0;transition:opacity .25s ease,transform .25s ease;
 }
-#hint::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--on2);box-shadow:0 0 0 4px var(--hint-bg)}
-#drawbar{display:flex;gap:8px;margin-top:8px}
+#hint.show{opacity:1;transform:translate(-50%,0)}
+#hint:empty{display:none}
+#drawbar{
+  position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);
+  display:flex;gap:6px;max-width:96%;
+}
 #drawbar[hidden]{display:none}
-#drawbar button{flex:1}
-#finish{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:700}
-.panel{min-width:0;margin-top:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#drawbar button{background:var(--card2);min-height:44px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#finish{background:var(--accent-grad)!important;border-color:transparent;color:#fff;font-weight:750}
+#delsel{
+  position:absolute;z-index:6;right:10px;bottom:10px;min-height:44px;white-space:nowrap;
+  background:rgba(40,10,10,.85);color:#fecaca;border:1px solid var(--danger-line);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
 button,input{font:inherit;color:var(--ink)}
 button{
   touch-action:manipulation;cursor:pointer;
   background:linear-gradient(180deg,var(--card2),var(--card));
-  border:1px solid var(--line2);border-radius:14px;
-  min-height:48px;padding:8px 13px;font-weight:600;font-size:15px;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  transition:transform .08s ease,background-color .3s ease,color .3s ease,border-color .3s ease,opacity .15s ease;
+  border:1px solid var(--line2);border-radius:13px;
+  min-height:44px;padding:7px 11px;font-weight:620;font-size:14.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .08s ease,background-color .25s ease,color .25s ease,border-color .25s ease,opacity .15s ease;
   box-shadow:var(--btn-shadow);
 }
 button:active:not(:disabled){transform:scale(.97)}
-button:disabled{opacity:.36;cursor:default;box-shadow:none}
-button svg{width:21px;height:21px;flex:none}
+button:disabled{opacity:.34;cursor:default;box-shadow:none}
+button svg{width:20px;height:20px;flex:none}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 input[type=text],input:not([type]){
   background:var(--input-bg);border:1px solid var(--line2);border-radius:12px;
-  min-height:48px;padding:8px 12px;font-size:16px;min-width:0;
-  transition:background-color .3s ease,color .3s ease,border-color .3s ease;
+  min-height:46px;padding:8px 12px;font-size:16px;min-width:0;
 }
 input::placeholder{color:var(--placeholder)}
 input[type=color]{width:54px;height:48px;padding:4px;background:var(--input-bg);border:1px solid var(--line2);border-radius:12px}
-input[type=range]{flex:1;min-width:120px;height:48px;accent-color:var(--on2);background:none;border:0}
+input[type=range]{flex:1;min-width:110px;height:48px;accent-color:var(--on2);background:none;border:0}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--on);flex:none}
-#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#tools button{
-  flex-direction:column;gap:4px;min-height:66px;padding:9px 2px 7px;
-  font-size:13.5px;border-radius:16px;color:var(--muted);
+#tools{display:flex;flex:1;gap:2px;min-width:0}
+#tools button{flex:1}
+#tools button.on{color:#fff;background:var(--accent-grad);box-shadow:0 4px 14px rgba(63,174,10,.38)}
+.stepnav{display:flex;align-items:stretch;flex:none;margin-left:2px}
+.stepnav button{width:31px;font-size:21px;padding:0;color:var(--muted)}
+#stepLabel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:41px;line-height:1.05}
+#stepLabel small{font-size:9.5px;color:var(--muted);font-weight:600}
+#stepLabel b{font-size:14.5px}
+.bottombar .grow{flex:1}
+#add{color:var(--ink)}
+#dup{color:var(--accent-ink)}
+#rm{color:var(--danger-ink);min-width:46px}
+#play{background:var(--accent-grad);color:#fff;font-weight:750;flex:1.15}
+#speedBtn{min-width:44px;flex:none}
+#speedBtn b{font-size:15px;color:var(--ink);line-height:1.1}
+#speedBtn small{font-size:9.5px;color:var(--muted);font-weight:600}
+#undo:not(:disabled),#redo:not(:disabled){color:var(--accent-ink)}
+/* menu mở bằng nút Menu trên điện thoại; trên PC thành bảng cuộn cố định bên phải */
+#backdrop{
+  position:fixed;inset:0;z-index:55;background:rgba(2,10,5,.48);opacity:0;pointer-events:none;
+  transition:opacity .25s ease;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
 }
-#tools button svg{width:25px;height:25px}
-#tools button.on{
-  color:#fff;border-color:transparent;
-  background:var(--accent-grad);
-  box-shadow:0 6px 18px rgba(63,174,10,.4),inset 0 1px 0 rgba(255,255,255,.25);
+body.drawer-open #backdrop{opacity:1;pointer-events:auto}
+.panel{
+  position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(88vw,372px);
+  visibility:hidden;transform:translateX(-106%);
+  transition:transform .28s cubic-bezier(.22,.8,.25,1),visibility 0s linear .28s;
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--card2);border-right:1px solid var(--line2);
+  box-shadow:24px 0 60px rgba(0,0,0,.38);
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
 }
-.hist button{flex:1;min-height:52px;font-size:14.5px;padding-inline:8px;white-space:nowrap}
-#undo:not(:disabled),#redo:not(:disabled){border-color:var(--hint-line);color:var(--accent-ink)}
-#delsel:not(:disabled){border-color:var(--danger-line);color:var(--danger-ink)}
-#edit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);transition:background-color .35s ease,border-color .35s ease}
-#edit[hidden]{display:none}
-#num{width:76px;text-align:center}
-#name{flex:1}
-#del{color:var(--danger-ink);border-color:var(--danger-line)}
-.steps{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);transition:background-color .35s ease,border-color .35s ease}
-.steps .label{font:600 15px "Barlow Semi Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-#frames{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#frames button{border-radius:999px;min-height:44px;padding:6px 16px}
+body.drawer-open .panel{transform:translateX(0);visibility:visible;transition:transform .28s cubic-bezier(.22,.8,.25,1)}
+.drawerhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.drawerhead h2{margin:0;font:700 24px "Barlow Semi Condensed",sans-serif;letter-spacing:.02em}
+.panel section,.panel details{
+  margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px;
+  scroll-margin-top:12px;transition:border-color .3s ease,box-shadow .3s ease;
+}
+.panel section.flash{border-color:var(--on2);box-shadow:0 0 0 2px rgba(87,204,30,.55),0 10px 30px rgba(63,174,10,.25)}
+.panel h3,.panel summary{margin:0;font:650 18px "Barlow Semi Condensed",sans-serif;letter-spacing:.03em}
+.panel summary{cursor:pointer;padding:2px 0}
+.panel details[open] summary{margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actions button{min-height:50px}
+.actions .wide{grid-column:1/-1}
+#composite,#shareVideo{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:750}
+#frames{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#frames button{border-radius:999px;min-height:42px;padding:5px 14px}
 #frames button.on{background:var(--accent-grad);border-color:transparent;color:#fff}
-.steps .row{margin-top:10px}
-.steps .row button{flex:1}
-.actions button{flex:1 1 30%}
-#play{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(63,174,10,.38)}
-#sf{flex:1}
-#msg,#lmsg{color:var(--msg);font-size:14.5px}
+#msg,#lmsg{color:var(--msg);font-size:14px}
 #msg:empty,#lmsg:empty{display:none}
-details{
-  margin-top:12px;background:var(--card);border:1px solid var(--line);
-  border-radius:18px;padding:0 14px;
-  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
-  transition:background-color .35s ease,border-color .35s ease;
-}
-details[open]{padding-bottom:14px}
-summary{
-  padding:15px 0;font:600 18px "Barlow Semi Condensed",sans-serif;letter-spacing:.03em;cursor:pointer;
-}
-#title{flex:1;min-width:150px}
-#keep{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:700}
+#keep{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:750}
 #lib .row{border-top:1px solid var(--line);padding-top:10px}
 #teams .row{margin-top:8px}
 #teams label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:14px;font-weight:500}
 .size-label{min-width:104px;color:var(--muted);font-weight:500;font-size:14.5px}
 label.row{cursor:pointer;font-weight:500}
-.stripe-note{color:var(--muted);font-size:14px;font-weight:400}
+.stripe-note{color:var(--muted);font-size:13.5px;font-weight:400}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--input-bg);border:1px solid var(--line2)}
+.seg button{flex:1;min-height:42px;border-radius:999px;border-color:transparent;background:transparent;box-shadow:none;color:var(--muted)}
+.seg button.on{background:var(--accent-grad);color:#fff}
+.guide{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+.guide li{margin:6px 0}
+/* thẻ sửa cầu thủ hiện ngay khi chạm thẳng vào cầu thủ */
+#edit{
+  position:fixed;z-index:70;left:10px;right:10px;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:12px;border-radius:19px;background:var(--card2);border:1px solid var(--line2);
+  box-shadow:0 22px 60px rgba(0,0,0,.42);
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+}
+#edit[hidden]{display:none}
+.edithead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.edithead strong{font:700 19px "Barlow Semi Condensed",sans-serif;letter-spacing:.02em}
+#closeEdit{width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;font-size:20px}
+.editfields{display:flex;gap:8px;align-items:stretch}
+#num{width:78px;text-align:center;flex:none}
+#name{flex:1}
+#del{color:var(--danger-ink);border-color:var(--danger-line);white-space:nowrap}
 [hidden]{display:none!important}
+@media(max-width:430px){
+  .stack{font-size:10px}
+  .stack svg{width:18px;height:18px}
+  .bottombar .stack{font-size:9.5px}
+  .stepnav button{width:27px}
+  #stepLabel{min-width:35px}
+  .iconbtn{width:38px}
+  #undo,#redo{width:35px}
+  #rm{min-width:40px}
+  #speedBtn{min-width:38px}
+}
 @media(min-width:920px){
   main{
-    max-width:1170px;display:grid;gap:24px;align-items:start;
-    grid-template-columns:minmax(430px,600px) minmax(0,1fr);padding:18px 18px 30px;
+    max-width:1220px;margin:auto;display:grid;gap:22px;align-items:stretch;
+    grid-template-columns:minmax(440px,610px) minmax(330px,1fr);padding:18px;
   }
-  .stage{position:sticky;top:16px}
-  canvas{width:min(100%,calc((100dvh - 150px)*768/1140))}
-  .panel{margin-top:0}
-  #tools button{min-height:74px;font-size:14.5px}
+  .stage{height:calc(100dvh - 36px);gap:6px}
+  .topbar,.bottombar{border:1px solid var(--line2);border-radius:14px}
+  .bottombar{padding-bottom:3px}
+  .pitchwrap{border-radius:18px}
+  .panel{
+    display:block!important;
+    position:relative;inset:auto;width:auto;height:calc(100dvh - 36px);
+    visibility:visible;transform:none;border:1px solid var(--line2);border-radius:22px;
+    padding:16px;box-shadow:var(--pitch-shadow);
+  }
+  #backdrop,#menuBtn,#closeDrawer{display:none!important}
+  #edit{left:24px;right:auto;width:min(540px,44vw);bottom:24px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <main>
 <section class="stage">
-  <div class="themebar">
-    <span class="label">Giao diện</span>
-    <div class="seg" role="group" aria-label="Chế độ giao diện sáng hoặc tối">
-      <button type="button" data-theme-btn="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Sáng</button>
-      <button type="button" data-theme-btn="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>Tối</button>
+  <header class="topbar">
+    <button id="menuBtn" aria-label="Mở menu tính năng" aria-expanded="false" title="Menu tính năng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Menu</span></button>
+    <div id="tools" role="group" aria-label="Công cụ vẽ">
+      <button data-t="move" class="stack" aria-pressed="true" aria-label="Di chuyển cầu thủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg><span>Dời</span></button>
+      <button data-t="pass" class="stack" aria-pressed="false" aria-label="Vẽ mũi tên"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="19.5" r="1.8" fill="currentColor" stroke="none"/><path d="M6 18L19.5 4.5M11 4h8.5v8.5"/></svg><span>Mũi tên</span></button>
+      <button data-t="run" class="stack" aria-pressed="false" aria-label="Vẽ đường chạy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c6 0 4-9 10-11" stroke-dasharray="3.2 3.2"/><path d="M13.5 5.5L20 4l-1 6.5M14 9l6-5"/></svg><span>Chạy</span></button>
+      <button data-t="zone" class="stack" aria-pressed="false" aria-label="Vẽ vùng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2" stroke-dasharray="4 3"/></svg><span>Vùng</span></button>
     </div>
+    <button id="undo" class="iconbtn" disabled aria-label="Hoàn tác" title="Hoàn tác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>
+    <button id="redo" class="iconbtn" disabled aria-label="Làm lại" title="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></button>
+  </header>
+
+  <div class="pitchwrap" id="pitchwrap">
+    <canvas id="c" width="768" height="1140" aria-label="Sân bóng đá. Kéo cầu thủ từ hai bên vào sân, chạm thẳng cầu thủ để sửa tên và số áo."></canvas>
+    <div id="hint" role="status"></div>
+    <div id="drawbar" hidden>
+      <button id="finish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Xong</button>
+      <button id="poppt">Xoá điểm uốn</button>
+      <button id="cancel">Huỷ vẽ</button>
+    </div>
+    <button id="delsel" hidden aria-label="Xoá nét đang chọn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13"/></svg>Xoá nét</button>
   </div>
-  <div class="pitchwrap"><canvas id="c" width="768" height="1140" aria-label="Sân bóng đá. Chạm cầu thủ để neo mũi tên hoặc đường chạy, kéo để chỉnh hướng và độ cong."></canvas></div>
-  <div id="hint" role="status"></div>
-  <div id="drawbar" hidden>
-    <button id="finish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Xong</button>
-    <button id="poppt">Xoá điểm uốn</button>
-    <button id="cancel">Huỷ vẽ</button>
+
+  <div class="bottombar">
+    <div class="stepnav" aria-label="Chuyển bước">
+      <button id="prevStep" aria-label="Bước trước">‹</button>
+      <span id="stepLabel"><small>Bước</small><b id="stepNum">1/1</b></span>
+      <button id="nextStep" aria-label="Bước sau">›</button>
+    </div>
+    <button id="add" class="stack grow" aria-label="Thêm bước mới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>+ Bước</span></button>
+    <button id="dup" class="stack grow" aria-label="Nhân bản bước, không giữ nét vẽ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 0)"/></svg><span>Nhân bản</span></button>
+    <button id="rm" class="stack" aria-label="Xoá bước này"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13"/></svg><span>Xoá</span></button>
+    <button id="play" class="stack" aria-label="Phát pha bóng"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Phát pha</span></button>
+    <button id="videoBtn" class="stack grow" aria-label="Tạo video, mở mục Video trong menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5L21.5 7v10l-6-3.5"/></svg><span>Tạo video</span></button>
+    <button id="speedBtn" class="stack" aria-label="Tốc độ phát, chạm để đổi"><b id="speedVal">1×</b><small>tốc độ</small></button>
   </div>
 </section>
-<section class="panel">
-  <div id="tools" role="group" aria-label="Công cụ vẽ">
-    <button data-t="move" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Di chuyển</button>
-    <button data-t="pass" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="19.5" r="1.8" fill="currentColor" stroke="none"/><path d="M6 18L19.5 4.5M11 4h8.5v8.5"/></svg>Mũi tên</button>
-    <button data-t="run" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c6 0 4-9 10-11" stroke-dasharray="3.2 3.2"/><path d="M13.5 5.5L20 4l-1 6.5M14 9l6-5"/></svg>Đường chạy</button>
-    <button data-t="zone" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2" stroke-dasharray="4 3"/></svg>Vùng</button>
+
+<div id="backdrop" aria-hidden="true"></div>
+
+<aside class="panel" id="drawer" aria-label="Menu tính năng" hidden>
+  <div class="drawerhead">
+    <h2>Tính năng</h2>
+    <button id="closeDrawer" class="iconbtn" aria-label="Đóng menu">×</button>
   </div>
-  <div class="row hist">
-    <button id="undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>Hoàn tác</button>
-    <button id="redo" disabled>Làm lại<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></button>
-    <button id="delsel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13"/></svg>Xoá nét chọn</button>
-  </div>
-  <div class="row" id="edit" hidden>
-    <input id="num" aria-label="Số áo" placeholder="Số" inputmode="numeric">
-    <input id="name" aria-label="Tên cầu thủ" placeholder="Tên cầu thủ">
-    <button id="del">Xoá cầu thủ</button>
-  </div>
-  <div class="steps">
-    <div class="label">Các bước pha bóng</div>
-    <div id="frames"></div>
-    <div class="row"><button id="add">+ Bước mới</button><button id="rm">Xoá bước này</button></div>
-  </div>
-  <div class="row actions">
-    <button id="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Phát pha</button>
-    <button id="rec">Tạo video</button>
-    <button id="img">Xuất ảnh JPG</button>
-    <button id="save" hidden>Lưu video</button>
-  </div>
-  <div class="row"><button id="sf">Lưu chiến thuật ra file</button></div>
-  <div class="row" id="msg" role="status"></div>
-  <details open><summary>Chiến thuật đã lưu</summary>
-    <div class="row"><input id="title" placeholder="Tên chiến thuật" aria-label="Tên chiến thuật"><button id="keep">Lưu</button><button id="reset">Làm lại từ đầu</button></div>
-    <div class="row"><button id="imp">Nhập từ file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
-    <div class="row" id="lmsg" role="status"></div><div id="lib"></div>
-  </details>
-  <details open><summary>Đội bóng và kích thước</summary>
+
+  <section>
+    <h3>Tên đội và màu cầu thủ</h3>
     <div id="teams"></div>
+  </section>
+
+  <details open>
+    <summary>Kích thước và mặt sân</summary>
     <div class="row"><span class="size-label">Cỡ cầu thủ</span><input type="range" id="ps" min="12" max="44" aria-label="Cỡ cầu thủ"></div>
     <div class="row"><span class="size-label">Cỡ bóng</span><input type="range" id="bs" min="7" max="34" aria-label="Cỡ bóng"></div>
     <label class="row"><input type="checkbox" id="st">Chia sọc cỏ<span class="stripe-note">(mặc định sân một màu cỏ)</span></label>
   </details>
+
+  <section id="videoSection">
+    <h3>Video</h3>
+    <div class="actions">
+      <button id="rec">Tạo video</button>
+      <button id="img">Ảnh bước này</button>
+      <button id="shareVideo" hidden>Chia sẻ video</button>
+      <button id="save" hidden>Lưu video</button>
+      <button id="composite" class="wide">Ảnh tổng hợp các bước</button>
+    </div>
+    <div class="row" id="msg" role="status"></div>
+  </section>
+
+  <section>
+    <h3>Tên chiến thuật</h3>
+    <div class="titlewrap">
+      <input id="title" placeholder="Tên chiến thuật" aria-label="Tên chiến thuật">
+      <span id="titleState" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section>
+    <h3>Các bước pha bóng</h3>
+    <div id="frames"></div>
+  </section>
+
+  <details open>
+    <summary>Chiến thuật đã lưu</summary>
+    <div class="row"><button id="keep">Lưu theo tên chiến thuật</button><button id="reset">Làm lại từ đầu</button></div>
+    <div class="row"><button id="imp">Nhập từ file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <div class="row"><button id="sf">Lưu chiến thuật ra file</button></div>
+    <div class="row" id="lmsg" role="status"></div><div id="lib"></div>
+  </details>
+
+
+  <section>
+    <h3>Giao diện</h3>
+    <div class="row seg" role="group" aria-label="Chế độ giao diện sáng hoặc tối">
+      <button type="button" data-theme-btn="light" aria-pressed="false">Sáng</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Tối</button>
+    </div>
+    <ul class="guide">
+      <li>Chạm nút Menu ở góc trên để mở menu này: tên đội và màu cầu thủ ở trên cùng, tiếp theo là kích thước và mặt sân, rồi tới Video và tên chiến thuật. Nút Tạo video ở thanh dưới mở thẳng mục Video trong menu.</li>
+      <li>Chạm nút tốc độ ở thanh dưới để đổi 0,5× / 1× / 1,5× / 2×.</li>
+      <li>Chạm thẳng vào cầu thủ để sửa số áo và tên.</li>
+      <li>Khi kéo, cầu thủ tự hút nhẹ vào hàng ngang hoặc hàng dọc của người gần nhất; đường gióng chỉ hiện lúc căn hàng.</li>
+      <li>Nhân bản bước giữ nguyên vị trí cầu thủ và bóng, không giữ nét vẽ.</li>
+    </ul>
+  </section>
+</aside>
+
+<section id="edit" hidden aria-label="Sửa cầu thủ">
+  <div class="edithead">
+    <strong id="editTitle">Sửa cầu thủ</strong>
+    <button id="closeEdit" aria-label="Đóng thẻ sửa cầu thủ">×</button>
+  </div>
+  <div class="editfields">
+    <input id="num" aria-label="Số áo" placeholder="Số" inputmode="numeric">
+    <input id="name" aria-label="Tên cầu thủ" placeholder="Tên cầu thủ">
+    <button id="del">Xoá</button>
+  </div>
 </section>
 </main>
 <script>
-const $=s=>document.querySelector(s),cv=$('#c'),g=cv.getContext('2d'),KEY='tactics-v2',LIB='tactics-lib';
+const $=s=>document.querySelector(s),cv=$('#c'),KEY='tactics-v2',LIB='tactics-lib';
+/* alpha:false vì sân luôn vẽ kín khung; desynchronized giảm độ trễ khi kéo
+   trên trình duyệt hỗ trợ. g để let vì lúc vẽ sẵn lớp sân tĩnh sẽ tạm
+   chuyển sang ngữ cảnh của canvas đệm. */
+let g=cv.getContext('2d',{alpha:false,desynchronized:true});
 /* ===== dữ liệu: giữ nguyên định dạng cũ, thêm liên kết neo cầu thủ =====
    Mũi tên mới: {k:'pass',from:idCầuThủ,ang:độ trong bộ 16 hướng,len:độ dài,pts:[chân,đầu]}
    Đường chạy mới: {k:'run',from:idCầuThủ,pts:[chân,...,điểm uốn,điểm đến]}
@@ -267,6 +395,8 @@ function simplifyRun(pts){
  for(let eps=10;p.length>11&&eps<220;eps*=1.6)p=rdp(p,eps);
  return p.length>1?p:[pts[0],pts.at(-1)]}
 function normalize(v){
+ v.title=typeof v.title=='string'?v.title:'';
+ v.speed=[0.5,1,1.5,2].includes(+v.speed)?+v.speed:1;
  v.stripe=!!v.stripe; /* dữ liệu cũ có sọc thì giữ, ô tích phản ánh đúng và bỏ tích tắt ngay */
  const n=[0,0],ids=new Set(v.players.map(p=>p.id));
  for(const p of v.players){p.slot??=n[p.t]++;for(const f of v.f)if(f.p[p.id]&&out(f.p[p.id].at(-1)[0]))f.p[p.id]=[bench(p.t,p.slot)]}
@@ -277,11 +407,11 @@ function normalize(v){
   return from?{k:'pass',from,ang:d.ang||0,len:d.len||120,pts:[d.pts[0],d.pts.at(-1)]}
              :{k:'pass',pts:[d.pts[0],d.pts.at(-1)]}})}
 function fresh(){
- const S={n:1,ps:24,bs:14,stripe:false,teams:[{name:'',shirt:'#d62839',text:'#ffffff'},{name:'',shirt:'#1d4ed8',text:'#ffffff'}],players:[],f:[{p:{b:[[360,575]]},d:[]}]};
+ const S={title:'',speed:1,n:1,ps:24,bs:14,stripe:false,teams:[{name:'',shirt:'#d62839',text:'#ffffff'},{name:'',shirt:'#1d4ed8',text:'#ffffff'}],players:[],f:[{p:{b:[[360,575]]},d:[]}]};
  for(let t=0;t<2;t++)for(let i=0;i<11;i++){const id='p'+S.n++;S.players.push({id,t,slot:i,num:String(i+1),name:''});S.f[0].p[id]=[bench(t,i)]}
  return S}
 let S=fresh(),cur=0,tool='move',sel=null,selD=null,drag=null,pending=null,
-    busy=false,anim=null,video=null,snapId=null,hintFlash='';
+    busy=false,anim=null,video=null,snapId=null,hintFlash='',align=null,editorOpen=false;
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.f&&v.players&&v.teams){normalize(v);S=v}}catch(e){}
 const end=(i,id)=>S.f[i].p[id].at(-1);
 /* điểm hiệu lực của một nét: chân luôn trùng đúng tâm cầu thủ được neo */
@@ -303,11 +433,13 @@ function record(key){
  if(key&&key===coalKey&&now-coalAt<900&&hi===history.length-1)history[hi]=snapshot();
  else{history.length=hi+1;history.push(snapshot());if(history.length>51)history.shift();hi=history.length-1}
  coalKey=key||'';coalAt=now}
-function changed(){video=null;$('#save').hidden=true;store();ui()}
+function clearVideo(){video=null;const a=$('#save'),b=$('#shareVideo');if(a)a.hidden=true;if(b)b.hidden=true}
+function changed(){clearVideo();store();ui()}
 function commit(key){record(key);changed()}
 function restore(entry){
  S=JSON.parse(entry.s);normalize(S);cur=Math.min(entry.cur,S.f.length-1);
- sel=selD=null;pending=null;drag=null;snapId=null;hintFlash='';video=null;$('#save').hidden=true;
+ sel=selD=null;pending=null;drag=null;snapId=null;hintFlash='';align=null;editorOpen=false;clearVideo();
+ document.body.classList.remove('dragging');
  teams();store();ui()}
 function doUndo(){
  if(busy||drag)return;
@@ -363,6 +495,52 @@ function snapDest(q){
   const p=end(cur,id),d=near(q,p);
   if(d<bd){bd=d;best={p:[...p],id}}}
  return best||{p:q,id:null}}
+
+/* Kéo cầu thủ: vị trí bám đúng ngón tay, KHÔNG hút lưới tọa độ trong lúc
+   kéo (lưới 10 đơn vị làm cầu thủ nhảy từng nấc ~5px, cảm giác giật).
+   Chỉ còn hút căn hàng thật nhẹ và liên tục: cách hàng ngang/dọc của
+   cầu thủ hoặc bóng khác dưới 16 đơn vị thì bị kéo dần về hàng, cách
+   dưới 4 đơn vị mới chốt đúng hàng và đường gióng sáng rõ. Hàm kéo liên
+   tục ở mọi điểm nên không có bước nhảy khi vào/ra vùng hút. */
+function snapPosition(id,q){
+ const inside=q[0]>=14&&q[0]<=706&&q[1]>=24&&q[1]<=1126;
+ if(!inside)return{p:q,guides:null};
+ let gx=null,gy=null,bdx=16,bdy=16;
+ const targets=[360,20,700],targetY=[575,50,1100];
+ for(const oid of['b',...S.players.map(p=>p.id)]){
+  if(oid===id)continue;
+  const c=end(cur,oid);
+  if(!out(c[0])){targets.push(c[0]);targetY.push(c[1])}}
+ for(const t of targets){const d=Math.abs(q[0]-t);if(d<bdx){bdx=d;gx=t}}
+ for(const t of targetY){const d=Math.abs(q[1]-t);if(d<bdy){bdy=d;gy=t}}
+ const pull=(v,t)=>{
+  if(t==null)return v;
+  const d=v-t,ad=Math.abs(d);
+  if(ad<=4)return t;
+  const u=(16-ad)/12;
+  return v-Math.sign(d)*4*u*u*(3-2*u)};
+ const x=pull(q[0],gx),y=pull(q[1],gy);
+ return{p:[x,y],guides:(gx!=null||gy!=null)
+  ?{x:gx,y:gy,pos:[x,y],ex:gx!=null&&bdx<=4,ey:gy!=null&&bdy<=4}:null}}
+function drawAlignment(){
+ if(!align)return;
+ g.save();
+ g.lineWidth=2.6;g.setLineDash([9,8]);g.lineCap='round';
+ if(align.x!=null){g.strokeStyle=align.ex?'rgba(34,211,238,.85)':'rgba(34,211,238,.35)';
+  g.beginPath();g.moveTo(align.x,50);g.lineTo(align.x,1100);g.stroke()}
+ if(align.y!=null){g.strokeStyle=align.ey?'rgba(34,211,238,.85)':'rgba(34,211,238,.35)';
+  g.beginPath();g.moveTo(20,align.y);g.lineTo(700,align.y);g.stroke()}
+ g.setLineDash([]);
+ if(align.ex||align.ey)circle(align.pos[0],align.pos[1],7,'#22d3ee','#fff',2.6);
+ g.restore()}
+function displayRad(id,x){
+ const r=rad(x);
+ if(!drag||drag.type!='player'||drag.id!=id)return r;
+ const b=Math.min(18,S.ps);
+ if(b>=S.ps)return r;
+ /* cầu thủ đang kéo lớn dần khi từ hàng chờ vào sân, không phình/thu đột ngột */
+ const u=Math.max(0,Math.min(1,Math.min(x-14,706-x)/36));
+ return b+(S.ps-b)*u*u*(3-2*u)}
 function playerHit(q){
  let best=null,bd=1e9;
  for(const p of S.players){
@@ -379,14 +557,24 @@ function path(pts,color,w,dash,head){
   g.beginPath();g.moveTo(b[0]+10*Math.cos(r),b[1]+10*Math.sin(r));
   for(const s of[2.65,-2.65])g.lineTo(b[0]+25*Math.cos(r+s),b[1]+25*Math.sin(r+s));
   g.closePath();g.fill()}}
-const shade=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.78).toString(16).padStart(2,'0')).join('');
+const shadeCache={};
+const shade=c=>shadeCache[c]||(shadeCache[c]='#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.78).toString(16).padStart(2,'0')).join(''));
+const labelCache=new Map();
 function label(name,x,y,r,isBench){
  const s=isBench?15:20.7,max=isBench?44:170;
  g.font=`500 ${s}px "Barlow Semi Condensed",sans-serif`;g.textAlign='center';g.textBaseline='middle';
- const wide=t=>g.measureText(t.trim()).width;let lines=[''];
- if(isBench){let t=name.trim();if(wide(t)>max){while(t&&wide(t+'…')>max)t=t.slice(0,-1);t+='…'}lines=[t]}
- else for(const w of name.trim().match(/[^\s\/]+\/?\s*|\/\s*/g)||[]){const c=lines.at(-1)+w;if(lines.at(-1)&&wide(c)>max)lines.push(w);else lines[lines.length-1]=c}
- lines.forEach((t,i)=>{const h=Math.min(wide(t),max)/2,tx=Math.max(h-22,Math.min(742-h,x)),ty=y+r+s*(.93+i*1.1);
+ /* chia dòng/đo chữ tên cầu thủ chỉ tính một lần rồi nhớ lại, không đo lại
+    ở mọi khung hình khi kéo */
+ const key=(isBench?'b:':'p:')+name;
+ let ent=labelCache.get(key);
+ if(!ent){
+  const wide=t=>g.measureText(t.trim()).width;let lines=[''];
+  if(isBench){let t=name.trim();if(wide(t)>max){while(t&&wide(t+'…')>max)t=t.slice(0,-1);t+='…'}lines=[t]}
+  else for(const w of name.trim().match(/[^\s\/]+\/?\s*|\/\s*/g)||[]){const c=lines.at(-1)+w;if(lines.at(-1)&&wide(c)>max)lines.push(w);else lines[lines.length-1]=c}
+  ent={lines,widths:lines.map(wide)};
+  if(labelCache.size>240)labelCache.clear();
+  labelCache.set(key,ent)}
+ ent.lines.forEach((t,i)=>{const h=Math.min(ent.widths[i],max)/2,tx=Math.max(h-22,Math.min(742-h,x)),ty=y+r+s*(.93+i*1.1);
   g.fillStyle='rgba(0,0,0,.45)';g.fillText(t.trim(),tx,ty+1.6,max);
   g.fillStyle='#fff';g.fillText(t.trim(),tx,ty,max)})}
 function circle(x,y,r,fill,stroke,w=3.4){
@@ -433,6 +621,22 @@ function pitch(){
   circle(360,y+110*s,4,'#e9f5ec');
   g.beginPath();g.arc(360,y,170,s>0?0:Math.PI,s>0?Math.PI:2*Math.PI);g.stroke()}
  badge(S.teams[0],25);badge(S.teams[1],1120)}
+/* Lớp sân tĩnh (cỏ, vạch, khung thành, huy hiệu đội) vẽ sẵn vào canvas đệm,
+   chỉ vẽ lại khi sọc cỏ/tên/màu đội đổi. Lúc kéo cầu thủ mỗi khung hình chỉ
+   dán lại lớp này rồi vẽ nét/cầu thủ/bóng, không tính lại chuyển sắc cỏ. */
+let pitchCache=null,pitchKey='';
+function drawPitchLayer(){
+ const key=[S.stripe,...S.teams.map(t=>t.name+'|'+t.shirt+'|'+t.text)].join('~');
+ if(!pitchCache){
+  pitchCache=document.createElement('canvas');
+  pitchCache.width=768;pitchCache.height=1140}
+ if(key!==pitchKey){
+  pitchKey=key;
+  const main=g;
+  g=pitchCache.getContext('2d',{alpha:false});
+  g.setTransform(1,0,0,1,24,0);pitch();
+  g=main}
+ g.drawImage(pitchCache,-24,0)}
 function drawShape(d,targets,selected,fi){
  const pts0=shapePts(d,fi);
  if(d.k=='zone'){
@@ -489,11 +693,13 @@ function drawHandles(d){
  handlesOf(d).forEach(h=>drawHandle(h.p,h.kind))}
 function draw(){
  const i=anim?anim.i:cur,u=anim?anim.u:1,F=S.f[i];
- const route=id=>S.f[i].p[id].length>1?S.f[i].p[id]:[end(i-1,id),end(i,id)];
+ const routes={},route=id=>routes[id]||(routes[id]=S.f[i].p[id].length>1?S.f[i].p[id]:[end(i-1,id),end(i,id)]);
  const at=id=>i&&anim?along(route(id),u):F.p[id].at(-1);
- g.setTransform(1,0,0,1,24,0);pitch();
- const targets=[{p:at('b'),r:S.bs,id:'b'},
-  ...S.players.map(p=>({p:at(p.id),r:rad(at(p.id)[0]),id:p.id}))];
+ const pos={b:at('b')};
+ for(const p of S.players)pos[p.id]=at(p.id);
+ g.setTransform(1,0,0,1,24,0);drawPitchLayer();
+ const targets=[{p:pos.b,r:S.bs,id:'b'},
+  ...S.players.map(p=>({p:pos[p.id],r:displayRad(p.id,pos[p.id][0]),id:p.id}))];
  /* gợi ý 16 hướng nằm dưới nét vẽ */
  if(!anim){
   if(pending&&pending.k=='pass')
@@ -503,7 +709,7 @@ function draw(){
  for(const d of F.d)drawShape(d,targets,d===selD&&!anim,i);
  if(!anim&&i)for(const id in F.p)path(route(id),'rgba(255,255,255,.4)',3,[5,9]);
  for(const p of S.players){
-  const[x,y]=at(p.id),t=S.teams[p.t],r=rad(x);
+  const[x,y]=pos[p.id],t=S.teams[p.t],r=displayRad(p.id,x);
   g.beginPath();g.ellipse(x,y+r*.86,r*.82,r*.3,0,0,7);g.fillStyle='rgba(0,0,0,.28)';g.fill();
   if(sel==p.id&&!anim)circle(x,y,r+7,0,'#22d3ee',4);
   circle(x,y,r,t.shirt,shade(t.shirt),4);
@@ -511,11 +717,12 @@ function draw(){
   g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=3;g.lineCap='round';g.stroke();
   text(p.num,x,y+1,r*1.15,t.text,r*1.85);
   if(p.name)label(p.name,x,y,r,out(x))}
- {const[x,y]=at('b'),r=S.bs;
+ {const[x,y]=pos.b,r=S.bs;
   g.beginPath();g.ellipse(x,y+r*.9,r*.85,r*.3,0,0,7);g.fillStyle='rgba(0,0,0,.3)';g.fill();
   circle(x,y,r,'#fff','#111',3);circle(x,y,r*.35,'#111');
   for(let k=0;k<5;k++)circle(x+r*.75*Math.cos(k*1.257),y+r*.75*Math.sin(k*1.257),r*.16,'#111')}
  if(anim)return;
+ drawAlignment();
  if(snapId){
   const t=targets.find(t=>t.id===snapId);
   if(t)circle(t.p[0],t.p[1],t.r+12,0,'rgba(34,211,238,.95)',4.5)}
@@ -546,24 +753,28 @@ function hintText(){
  if(hintFlash)return hintFlash;
  if(pending){
   if(pending.k=='pass')return pending.awaiting
-   ?'Chân mũi tên đã neo đúng tâm cầu thủ. Kéo ra theo một trong 16 hướng rồi thả tay.'
-   :'Đang kéo đầu mũi tên: hướng tự nhảy về góc gần nhất trong 16 hướng. Thả tay để đặt xong.';
+   ?'Kéo ra theo 16 hướng rồi thả':'Thả tay để đặt mũi tên';
   if(pending.k=='zone')return pending.awaiting
-   ?'Đã neo góc đầu. Giờ chạm hoặc kéo tới góc đối diện rồi thả tay.'
-   :'Đang kéo góc vùng. Thả tay để chốt.';
-  if(pending.stage=='dest')
-   return'Chân đường chạy đã neo đúng tâm cầu thủ. Chạm điểm đến của đường chạy.';
-  return'Kéo tay nắm cong lớn ở giữa để chỉnh độ cong, kéo đầu để đổi điểm đến. Cần đường chữ S thì chạm thêm điểm uốn, xong bấm Xong.'}
- if(tool=='pass')return'Chạm vào cầu thủ để đặt chân mũi tên, rồi kéo theo một trong 16 hướng.';
- if(tool=='run')return'Chạm vào cầu thủ để neo chân đường chạy, rồi chạm điểm đến.';
- if(tool=='zone')return'Chạm góc đầu của vùng, rồi kéo hoặc chạm góc đối diện.';
- if(selD&&selD.k=='pass'&&selD.from)
-  return'Mũi tên đang neo vào cầu thủ. Kéo tay nắm đầu để đổi hướng (16 hướng quanh cầu thủ) và độ dài; chân tự đi theo cầu thủ.';
- if(selD&&selD.k=='run'&&selD.from)
-  return'Đường chạy đang neo vào cầu thủ. Kéo tay nắm cong, điểm uốn hoặc điểm đến để sửa; chân tự đi theo cầu thủ.';
- if(selD)return'Đang chọn '+shapeName(selD)+'. Kéo tay nắm xanh để sửa, chạm chỗ trống để bỏ chọn.';
- if(sel)return'Đang chọn cầu thủ: sửa số/tên ở dưới, hoặc kéo trên sân để dời.';
- return'Kéo cầu thủ và bóng. Chạm vào mũi tên, đường chạy hoặc vùng để chọn rồi kéo tay nắm sửa.'}
+   ?'Chạm góc đối diện':'Thả tay để chốt vùng';
+  if(pending.stage=='dest')return'Chạm điểm đến';
+  return'Chỉnh cong rồi bấm Xong'}
+ if(tool=='pass')return'Chạm cầu thủ rồi kéo mũi tên';
+ if(tool=='run')return'Chạm cầu thủ rồi chạm điểm đến';
+ if(tool=='zone')return'Chạm góc đầu của vùng';
+ if(selD&&selD.k=='pass'&&selD.from)return'Kéo đầu mũi tên để sửa';
+ if(selD&&selD.k=='run'&&selD.from)return'Kéo tay nắm để sửa đường chạy';
+ if(selD)return'Kéo tay nắm xanh để sửa '+shapeName(selD);
+ if(sel)return'Sửa số/tên ở thẻ dưới';
+ return'Kéo cầu thủ vào sân · chạm để sửa'}
+let hintTimer=0,lastHint='';
+function showHint(t){
+ const el=$('#hint');el.textContent=t;
+ if(busy||!t){el.classList.remove('show');lastHint=t;return}
+ if(t!==lastHint){
+  lastHint=t;el.classList.add('show');clearTimeout(hintTimer);
+  hintTimer=setTimeout(()=>{
+   el.classList.remove('show');
+   if(hintFlash===t){hintFlash='';lastHint=''}},2800)}}
 function ui(){
  if(cur>=S.f.length)cur=S.f.length-1;
  if(selD&&!S.f[cur].d.includes(selD))selD=null;
@@ -572,26 +783,52 @@ function ui(){
   const on=b.dataset.t==tool;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('#undo').disabled=hi<=0&&!pending;
  $('#redo').disabled=hi>=history.length-1;
- $('#delsel').disabled=!selD;
+ $('#delsel').hidden=!selD;
  const p=S.players.find(p=>p.id==sel);
- $('#edit').hidden=!p;
- if(p&&document.activeElement!==$('#num'))$('#num').value=p.num;
- if(p&&document.activeElement!==$('#name'))$('#name').value=p.name;
+ if(!p)editorOpen=false;
+ $('#edit').hidden=!(p&&editorOpen);
+ if(p){
+  $('#editTitle').textContent='Sửa cầu thủ số '+(p.num||'—');
+  if(document.activeElement!==$('#num'))$('#num').value=p.num;
+  if(document.activeElement!==$('#name'))$('#name').value=p.name}
+ if(document.activeElement!==$('#title'))$('#title').value=S.title||'';
+ $('#stepNum').textContent=(cur+1)+'/'+S.f.length;
+ $('#prevStep').disabled=cur<=0;
+ $('#nextStep').disabled=cur>=S.f.length-1;
+ $('#rm').disabled=S.f.length<=1;
+ $('#speedVal').textContent=String(S.speed||1).replace('.',',')+'×';
+ $('#save').hidden=!video;
+ $('#shareVideo').hidden=!video;
  $('#frames').replaceChildren(...S.f.map((_,i)=>{
   const b=document.createElement('button');b.textContent='Bước '+(i+1);
   b.className=i==cur?'on':'';b.setAttribute('aria-pressed',i==cur);
-  b.onclick=()=>{if(!busy){cur=i;pending=null;snapId=null;hintFlash='';ui()}};return b}));
+  b.onclick=()=>{if(!busy){cur=i;pending=null;snapId=null;align=null;editorOpen=false;hintFlash='';ui()}};return b}));
  const bar=$('#drawbar');bar.hidden=!pending;
  if(pending){
   const canFinish=pending.k=='run'&&pending.stage=='bend';
   $('#finish').hidden=!canFinish;
   $('#poppt').hidden=!(pending.k=='run'&&pending.stage=='bend'&&pending.pts.length>2)}
- $('#hint').textContent=hintText();
- draw()}
+ showHint(hintText());
+ draw();requestAnimationFrame(fitPitch)}
 let queued=0;
 function paint(){if(!queued)queued=requestAnimationFrame(()=>{queued=0;draw()})}
+/* Cập nhật nhẹ khi chạm chọn trên sân: không dựng lại toàn bộ giao diện
+   (danh sách bước, nút...) ở điểm chạm đầu tiên để kéo ăn ngay. */
+function syncSelUI(){
+ $('#delsel').hidden=!selD;
+ const p=S.players.find(p=>p.id==sel);
+ if(!p)editorOpen=false;
+ $('#edit').hidden=!(p&&editorOpen);
+ if(p&&editorOpen){
+  $('#editTitle').textContent='Sửa cầu thủ số '+(p.num||'—');
+  if(document.activeElement!==$('#num'))$('#num').value=p.num;
+  if(document.activeElement!==$('#name'))$('#name').value=p.name}
+ showHint(hintText())}
 /* ===== chạm / kéo trên sân ===== */
-const pt=e=>{const r=cv.getBoundingClientRect();
+/* khung sân đọc một lần ở điểm chạm đầu, dùng lại suốt đường kéo thay vì
+   hỏi lại bố cục ở từng sự kiện di chuyển ngón tay */
+let cvRect=null;
+const pt=e=>{const r=cvRect||(cvRect=cv.getBoundingClientRect());
  return[Math.max(-24,Math.min(744,(e.clientX-r.left)*768/r.width-24)),
         Math.max(0,Math.min(1140,(e.clientY-r.top)*1140/r.height))]};
 function hitShape(q){
@@ -639,6 +876,7 @@ function finishZone(){
 cv.onpointerdown=e=>{
  if(busy||drag)return;
  try{cv.setPointerCapture(e.pointerId)}catch(err){}
+ cvRect=cv.getBoundingClientRect();
  const q=pt(e);hintFlash='';
  /* --- mũi tên: neo tâm cầu thủ, 16 hướng --- */
  if(tool=='pass'){
@@ -650,7 +888,7 @@ cv.onpointerdown=e=>{
   if(!id){
    const s=hitShape(q);
    if(s&&s.k=='pass'){selD=s;sel=null;tool='move';ui();return}
-   hintFlash='Chạm vào cầu thủ để đặt chân mũi tên.';ui();return}
+   hintFlash='Chạm vào cầu thủ trước';ui();return}
   pending={k:'pass',from:id,ang:0,len:0,awaiting:false};
   sel=null;selD=null;snapId=id;drag={type:'pass'};ui();return}
  /* --- đường chạy cong: neo tâm cầu thủ -> điểm đến -> tay nắm cong --- */
@@ -668,7 +906,7 @@ cv.onpointerdown=e=>{
   if(!id){
    const s=hitShape(q);
    if(s&&s.k=='run'){selD=s;sel=null;tool='move';ui();return}
-   hintFlash='Chạm vào cầu thủ để neo chân đường chạy.';ui();return}
+   hintFlash='Chạm vào cầu thủ trước';ui();return}
   pending={k:'run',from:id,stage:'anchor',pts:[[...end(cur,id)]],preview:null};
   sel=null;selD=null;snapId=id;drag={type:'runanchor'};ui();return}
  /* --- vùng --- */
@@ -685,18 +923,20 @@ cv.onpointerdown=e=>{
   const c=end(cur,id),r=id=='b'?S.bs:rad(c[0]),d=near(q,c)-(id=='b'?10:0);
   if(d<Math.max(44,r+12)&&d<hd){hd=d;hit=id}}
  if(hit){
-  sel=hit=='b'?null:hit;selD=null;
+  sel=hit=='b'?null:hit;selD=null;editorOpen=false;
   const c=end(cur,hit);
-  drag={type:'player',id:hit,start:q,off:[c[0]-q[0],c[1]-q[1]],moved:false};
-  ui();return}
+  drag={type:'player',id:hit,start:q,off:[c[0]-q[0],c[1]-q[1]],moved:false,
+        dist:0,orig:S.f[cur].p[hit]};
+  syncSelUI();paint();return}
  const shape=hitShape(q);
  if(shape){
-  sel=null;selD=shape;
+  sel=null;selD=shape;editorOpen=false;
   drag={type:'shape',shape,last:q,start:q,moved:false,before:JSON.stringify(shape)};
-  ui();return}
- sel=null;selD=null;ui()};
+  syncSelUI();paint();return}
+ sel=null;selD=null;editorOpen=false;syncSelUI();paint()};
 cv.onpointermove=e=>{
  if(!drag||busy)return;
+ if(!drag.active){drag.active=true;document.body.classList.add('dragging')}
  const q=pt(e);
  if(drag.type=='pass'){
   const v=passVector(pending.from,q,pending.len?pending.ang:null);
@@ -716,8 +956,14 @@ cv.onpointermove=e=>{
   const dx=q[0]-drag.last[0],dy=q[1]-drag.last[1];drag.last=q;
   drag.shape.pts=drag.shape.pts.map(p=>[p[0]+dx,p[1]+dy]);paint();return}
  if(drag.type=='player'){
-  if(!drag.moved&&near(q,drag.start)<6)return;
-  const P=S.f[cur].p,n=[q[0]+drag.off[0],q[1]+drag.off[1]];
+  /* bám ngón tay ngay từ đầu, không chờ vượt ngưỡng rồi mới nhảy theo;
+     chạm nhẹ để sửa vẫn phân biệt bằng tổng quãng di chuyển lúc thả tay */
+  drag.dist=Math.max(drag.dist,near(q,drag.start));
+  if(!drag.moved&&drag.dist<1.5)return;
+  editorOpen=false;
+  const P=S.f[cur].p,raw=[q[0]+drag.off[0],q[1]+drag.off[1]],
+        snapped=snapPosition(drag.id,raw),n=snapped.p;
+  align=snapped.guides;
   if(!drag.moved){drag.moved=true;P[drag.id]=[n]}
   else if(cur&&(P[drag.id].length<2||near(P[drag.id].at(-2),n)>14))P[drag.id].push(n);
   else P[drag.id][P[drag.id].length-1]=n;
@@ -729,6 +975,7 @@ function setRunDest(dest){
 function pointerEnd(){
  if(!drag)return;
  const d=drag;drag=null;
+ document.body.classList.remove('dragging');
  if(d.type=='pass'){
   if(pending.len){finishPass();return}
   pending.awaiting=true;snapId=pending.from;ui();return}
@@ -754,8 +1001,12 @@ function pointerEnd(){
   return}
  if(d.type=='player'){
   const m=S.players.find(p=>p.id==d.id);
-  if(m&&d.moved&&out(end(cur,m.id)[0]))S.f[cur].p[m.id]=[bench(m.t,m.slot)];
-  if(d.moved)commit();else ui()}}
+  align=null;
+  if(d.dist<7){ /* chạm nhẹ: trả cầu thủ về đúng chỗ cũ rồi mở thẻ sửa */
+   S.f[cur].p[d.id]=d.orig;
+   editorOpen=!!m;ui();return}
+  if(m&&out(end(cur,m.id)[0]))S.f[cur].p[m.id]=[bench(m.t,m.slot)];
+  commit()}}
 cv.onpointerup=pointerEnd;
 cv.onpointercancel=pointerEnd;
 /* ===== nút bấm ===== */
@@ -763,7 +1014,7 @@ const on=(id,fn)=>$(id).onclick=()=>{if(!busy)fn()};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
  if(busy)return;
  if(b.dataset.t!==tool){pending=null;snapId=null;hintFlash=''}
- tool=b.dataset.t;if(tool!='move'){sel=null;selD=null}
+ tool=b.dataset.t;editorOpen=false;lastHint='';if(tool!='move'){sel=null;selD=null}
  ui()});
 on('#undo',doUndo);
 on('#redo',doRedo);
@@ -773,26 +1024,45 @@ on('#poppt',()=>{
  if(pending&&pending.k=='run'&&pending.pts.length>2){
   pending.pts.splice(pending.pts.length-2,1);ui()}});
 on('#cancel',()=>{pending=null;snapId=null;ui()});
-on('#add',()=>{
- pending=null;snapId=null;hintFlash='';
- const p={};for(const id in S.f[cur].p)p[id]=[end(cur,id)];
+function insertStepAfterCurrent(message){
+ pending=null;snapId=null;align=null;editorOpen=false;hintFlash='';
+ const p={};for(const id in S.f[cur].p)p[id]=[[...end(cur,id)]];
  S.f.splice(++cur,0,{p,d:[]});tool='move';selD=null;commit();
- $('#msg').textContent='Bước mới: kéo cầu thủ và bóng đến vị trí mới theo đúng đường muốn đi.'});
-on('#rm',()=>{if(S.f.length>1){pending=null;S.f.splice(cur,1);cur=Math.max(0,cur-1);selD=null;commit()}});
+ $('#msg').textContent=message}
+on('#add',()=>insertStepAfterCurrent('Bước mới: kéo cầu thủ và bóng đến vị trí mới theo đúng đường muốn đi.'));
+on('#dup',()=>insertStepAfterCurrent('Đã nhân bản bước '+(cur+1)+' thành bước '+(cur+2)+': giữ vị trí cầu thủ/bóng, không giữ nét vẽ.'));
+on('#rm',()=>{if(S.f.length>1){pending=null;align=null;editorOpen=false;S.f.splice(cur,1);cur=Math.max(0,cur-1);selD=null;commit()}});
+on('#prevStep',()=>{if(cur>0){cur--;pending=null;snapId=null;align=null;editorOpen=false;hintFlash='';ui()}});
+on('#nextStep',()=>{if(cur<S.f.length-1){cur++;pending=null;snapId=null;align=null;editorOpen=false;hintFlash='';ui()}});
+$('#speedBtn').onclick=()=>{
+ if(busy)return;
+ const opts=[0.5,1,1.5,2];
+ S.speed=opts[(opts.indexOf(S.speed||1)+1)%opts.length];
+ commit('speed');
+ hintFlash='Tốc độ phát: '+String(S.speed).replace('.',',')+'×';lastHint='';ui()};
 on('#del',()=>{
  syncAll();
  S.f.forEach(f=>f.d.forEach(d=>{if(d.from==sel){delete d.from;delete d.ang;delete d.len}}));
  S.players=S.players.filter(p=>p.id!=sel);
- S.f.forEach(f=>delete f.p[sel]);sel=null;commit()});
+ S.f.forEach(f=>delete f.p[sel]);sel=null;editorOpen=false;commit()});
 for(const k of['num','name'])$('#'+k).oninput=e=>{
  const p=S.players.find(p=>p.id==sel);
- if(p){p[k]=e.target.value;video=null;$('#save').hidden=true;record(k+':'+sel);store();ui()}};
+ if(p){p[k]=e.target.value;clearVideo();record(k+':'+sel);store();ui()}};
+$('#closeEdit').onclick=()=>{editorOpen=false;ui()};
+let titleStateTimer=0;
+$('#title').oninput=e=>{
+ S.title=e.target.value;clearVideo();record('title');store();ui();
+ const el=$('#titleState');el.textContent='Đã đồng bộ';
+ e.target.closest('.titlewrap').classList.add('synced');
+ clearTimeout(titleStateTimer);
+ titleStateTimer=setTimeout(()=>{
+  el.textContent='';e.target.closest('.titlewrap').classList.remove('synced')},1800)};
 let armed=false;
 on('#reset',()=>{
  if(!armed){armed=true;$('#reset').textContent='Bấm lần nữa để xoá hết';
   setTimeout(()=>{armed=false;$('#reset').textContent='Làm lại từ đầu'},3500);return}
  armed=false;$('#reset').textContent='Làm lại từ đầu';
- S=fresh();cur=0;sel=selD=null;pending=null;teams();commit()});
+ S=fresh();cur=0;sel=selD=null;pending=null;align=null;editorOpen=false;teams();commit()});
 document.addEventListener('keydown',e=>{
  const t=e.target,typing=t&&(t.tagName=='TEXTAREA'||(t.tagName=='INPUT'&&!/range|color|checkbox/.test(t.type)));
  if((e.ctrlKey||e.metaKey)&&!typing){
@@ -800,7 +1070,7 @@ document.addEventListener('keydown',e=>{
   if(k=='z'&&!e.shiftKey){e.preventDefault();doUndo();return}
   if((k=='z'&&e.shiftKey)||k=='y'){e.preventDefault();doRedo();return}}
  if(typing||busy)return;
- if(e.key=='Escape'){pending=null;snapId=null;sel=selD=null;hintFlash='';ui()}
+ if(e.key=='Escape'){pending=null;snapId=null;sel=selD=null;align=null;editorOpen=false;hintFlash='';closeDrawer();ui()}
  if((e.key=='Delete'||e.key=='Backspace')&&selD){
   S.f[cur].d=S.f[cur].d.filter(d=>d!==selD);selD=null;commit()}});
 /* ===== đội bóng / kích thước ===== */
@@ -822,19 +1092,19 @@ function teams(){
    let m=0;while(mine.some(p=>p.slot==m))m++;
    S.players.push({id,t:i,slot:m,num:String(mine.length+1),name:''});
    const q=bench(i,m);S.f.forEach(f=>f.p[id]=[q]);
-   sel=id;selD=null;tool='move';commit()};
+   sel=id;selD=null;tool='move';editorOpen=true;commit()};
   row.append(b);return row}))}
 for(const k of['ps','bs'])$('#'+k).oninput=e=>{S[k]=+e.target.value;commit(k)};
 $('#st').onchange=e=>{S.stripe=e.target.checked;commit()};
 /* ===== phát / video / ảnh ===== */
 function run(hold){return new Promise(done=>{
- const n=S.f.length-1,T=1300;let t0;
+ const n=S.f.length-1,T=1300/(S.speed||1);let t0;
  const step=now=>{t0??=now;const t=Math.max(0,now-t0-hold),
   i=Math.min(n,Math.floor(t/T)+1);
   anim={i,u:Math.min(1,(t-(i-1)*T)/T)};draw();
   if(t<n*T+hold)requestAnimationFrame(step);else done()};
  requestAnimationFrame(step)})}
-const ready=()=>{if(S.f.length<2){$('#msg').textContent='Bấm “+ Bước mới” rồi kéo cầu thủ hoặc bóng để tạo pha bóng.';return false}return true};
+const ready=()=>{if(S.f.length<2){$('#msg').textContent='Bấm “+ Bước mới” hoặc “Nhân bản bước”, rồi kéo cầu thủ/bóng để tạo pha bóng.';return false}return true};
 on('#play',async()=>{
  if(!ready())return;
  pending=null;snapId=null;busy=true;ui();
@@ -843,7 +1113,7 @@ on('#rec',async()=>{
  if(!ready())return;
  if(!window.MediaRecorder||!cv.captureStream){
   $('#msg').textContent='Trình duyệt này không quay được video. Hãy mở trang bằng Safari hoặc Chrome bản mới.';return}
- pending=null;snapId=null;busy=true;$('#save').hidden=true;
+ pending=null;snapId=null;align=null;editorOpen=false;busy=true;clearVideo();
  $('#msg').textContent='Đang tạo video, giữ màn hình mở…';ui();
  try{
   anim={i:1,u:0};draw();
@@ -855,10 +1125,20 @@ on('#rec',async()=>{
   r.start();await run(1000);r.stop();await stopped;
   stream.getTracks().forEach(t=>t.stop());
   const mime=r.mimeType||type||'video/webm';
-  video={data:new Blob(parts,{type:mime}),filename:'pha-bong.'+(mime.includes('mp4')?'mp4':'webm')};
-  $('#save').hidden=false;$('#msg').textContent='Video đã xong. Bấm “Lưu video”.'
+  video={data:new Blob(parts,{type:mime}),filename:baseName('pha-bong')+'.'+(mime.includes('mp4')?'mp4':'webm')};
+  $('#msg').textContent='Video đã xong. Bấm “Chia sẻ video” để gửi thẳng, hoặc “Lưu video”.'
  }catch(e){$('#msg').textContent='Không tạo được video trên trình duyệt này.'}
  anim=null;busy=false;ui()});
+
+const baseName=fallback=>((S.title||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||fallback);
+async function shareOrSave(data,filename,type,okText){
+ const file=new File([data],filename,{type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  await navigator.share({files:[file],title:S.title||filename});
+  $('#msg').textContent=okText;return}
+ const d=await saver();
+ if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp.';return}
+ await d.save({filename,data});$('#msg').textContent=okText}
 async function saver(){
  if(window.claude)return window.claude.use('downloads');
  return{save:({filename,data})=>{
@@ -871,20 +1151,24 @@ on('#save',async()=>{
   if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp. Hãy đăng nhập Claude và mở lại trang.';return}
   await d.save(video);$('#msg').textContent='Đã gửi yêu cầu lưu video.'}
  catch(e){$('#msg').textContent='Chưa lưu được video ('+(e.code||e.message)+').'}});
+on('#shareVideo',async()=>{
+ if(!video)return;
+ try{await shareOrSave(video.data,video.filename,video.data.type||'video/mp4','Đã mở chia sẻ video.')}
+ catch(e){if(e.name!='AbortError')$('#msg').textContent='Chưa chia sẻ được video ('+(e.code||e.message)+'). Hãy bấm “Lưu video”.'}});
 on('#sf',async()=>{
  syncAll();
  try{const d=await saver();
-  if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp. Hãy đăng nhập Claude và mở lại trang.';return}
-  await d.save({filename:((S.title||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'chien-thuat')+'.json',
+  if(!d){say('Chế độ xem này không cho lưu tệp. Hãy đăng nhập Claude và mở lại trang.');return}
+  await d.save({filename:baseName('chien-thuat')+'.json',
    data:new Blob([JSON.stringify(S)],{type:'application/json'})});
-  $('#msg').textContent='Đã gửi yêu cầu lưu file.'}
- catch(e){$('#msg').textContent='Chưa lưu được file ('+(e.code||e.message)+').'}});
+  say('Đã gửi yêu cầu lưu file.')}
+ catch(e){say('Chưa lưu được file ('+(e.code||e.message)+').')}});
 on('#img',async()=>{
  anim={i:cur,u:1};draw();
  const url=cv.toDataURL('image/jpeg',.92);anim=null;draw();
  const bin=atob(url.split(',')[1]),
        data=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'}),
-       filename=((S.title||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'doi-hinh')+'.jpg';
+       filename=baseName('doi-hinh')+'-buoc-'+(cur+1)+'.jpg';
  try{
   if(!window.claude){
    const file=new File([data],filename,{type:'image/jpeg'});
@@ -893,6 +1177,45 @@ on('#img',async()=>{
   if(!d){$('#msg').textContent='Chế độ xem này không cho lưu tệp.';return}
   await d.save({filename,data});$('#msg').textContent='Đã gửi yêu cầu lưu ảnh.'}
  catch(e){if(e.name!='AbortError')$('#msg').textContent='Chưa lưu được ảnh ('+(e.code||e.message)+').'}});
+
+/* Ảnh tổng hợp: vẽ lại từng bước vào một ảnh chung, mỗi ô có dải nhãn
+   "Bước N" thật rõ ở phía trên sân của bước đó. */
+async function compositeBlob(){
+ const count=S.f.length,cols=count===1?1:count<=6?2:3,rows=Math.ceil(count/cols);
+ const cellW=cols===3?440:540,pitchH=Math.round(cellW*1140/768),labelH=68,gap=20,pad=26,headH=104;
+ const out=document.createElement('canvas');
+ out.width=pad*2+cols*cellW+(cols-1)*gap;
+ out.height=headH+pad+rows*(labelH+pitchH)+(rows-1)*gap+pad;
+ const x=out.getContext('2d');
+ x.fillStyle='#07130b';x.fillRect(0,0,out.width,out.height);
+ x.fillStyle='#ffffff';x.textAlign='left';x.textBaseline='middle';
+ x.font='700 44px "Barlow Semi Condensed",sans-serif';
+ x.fillText(S.title||'Chiến thuật bóng đá',pad,48,out.width-pad*2);
+ x.fillStyle='#b9d9ad';x.font='600 27px "Be Vietnam Pro",sans-serif';
+ x.fillText('Tổng hợp '+count+' bước',pad,84);
+ const oldAnim=anim;
+ for(let i=0;i<count;i++){
+  const cx=pad+(i%cols)*(cellW+gap),cy=headH+pad+Math.floor(i/cols)*(labelH+pitchH+gap);
+  x.fillStyle='#2f8f06';
+  if(x.roundRect){x.beginPath();x.roundRect(cx,cy,cellW,labelH,16);x.fill()}
+  else x.fillRect(cx,cy,cellW,labelH);
+  x.fillStyle='#ffffff';x.textAlign='center';
+  x.font='700 40px "Barlow Semi Condensed",sans-serif';
+  x.fillText('Bước '+(i+1),cx+cellW/2,cy+labelH/2+2);
+  anim={i,u:1};draw();
+  x.drawImage(cv,cx,cy+labelH,cellW,pitchH);
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;
+  x.strokeRect(cx+1.5,cy+labelH+1.5,cellW-3,pitchH-3)}
+ anim=oldAnim;draw();
+ return new Promise((resolve,reject)=>out.toBlob(
+  b=>b?resolve(b):reject(new Error('Không tạo được ảnh')),'image/jpeg',.92))}
+on('#composite',async()=>{
+ try{
+  $('#msg').textContent='Đang tạo ảnh tổng hợp '+S.f.length+' bước…';
+  const data=await compositeBlob();
+  await shareOrSave(data,baseName('chien-thuat')+'-tong-hop-cac-buoc.jpg','image/jpeg',
+   'Đã mở chia sẻ ảnh tổng hợp các bước.')}
+ catch(e){if(e.name!='AbortError')$('#msg').textContent='Chưa tạo/chia sẻ được ảnh tổng hợp ('+(e.code||e.message)+').'}});
 /* ===== thư viện chiến thuật đã lưu ===== */
 const say=s=>$('#lmsg').textContent=s;
 const readLib=()=>{try{return JSON.parse(localStorage.getItem(LIB))||{}}catch(e){return{}}};
@@ -914,14 +1237,14 @@ function list(){
    if(busy)return;
    const saved=readLib();
    if(!Object.values(saved).some(v=>same(v,S))&&!twice(o,'Bỏ phần chưa lưu?'))return;
-   S=saved[n];normalize(S);cur=0;sel=selD=null;pending=null;teams();commit();
+   S=saved[n];normalize(S);cur=0;sel=selD=null;pending=null;align=null;editorOpen=false;teams();commit();
    say('Đã mở “'+n+'”. Bấm Hoàn tác nếu mở nhầm.')};
   x.onclick=()=>{if(!twice(x,'Xoá thật?'))return;
    const v=readLib();delete v[n];if(writeLib(v)){list();say('Đã xoá “'+n+'”.')}};
   row.append(s,o,x);return row}));
  if(!names.length)$('#lib').textContent='Chưa có chiến thuật nào. Đặt tên rồi bấm “Lưu”.'}
 on('#keep',()=>{
- const n=$('#title').value.trim();
+ const n=(S.title||'').trim();
  if(!n)return say('Hãy đặt tên chiến thuật trước khi lưu.');
  const l=readLib();
  if(Object.hasOwn(l,n)&&S.title!=n&&!twice($('#keep'),'Ghi đè?'))return;
@@ -938,7 +1261,7 @@ $('#file').onchange=async e=>{
  const l=readLib(),base=String(v.title||f.name.replace(/\.json$/i,''));
  let n=base,k=2;while(Object.hasOwn(l,n))n=base+' ('+k+++')';
  v.title=n;l[n]=v;if(!writeLib(l))return;
- S=JSON.parse(JSON.stringify(v));cur=0;sel=selD=null;pending=null;
+ S=JSON.parse(JSON.stringify(v));cur=0;sel=selD=null;pending=null;align=null;editorOpen=false;
  teams();commit();list();say('Đã nhập và mở “'+n+'”.')};
 /* ===== giao diện sáng / tối: lần đầu theo hệ thống, sau đó nhớ lựa chọn ===== */
 const THEME_KEY='tactics-theme';
@@ -957,9 +1280,57 @@ if(window.matchMedia){
   try{saved=localStorage.getItem(THEME_KEY)}catch(err){}
   if(saved!=='light'&&saved!=='dark')applyTheme(e.matches?'light':'dark')};
  if(mq.addEventListener)mq.addEventListener('change',onSys)}
+
+/* ===== menu mở bằng nút Menu + sân luôn vừa một màn hình ===== */
+let drawerHideTimer=0,videoFlashTimer=0;
+const openDrawer=()=>{
+ clearTimeout(drawerHideTimer);
+ $('#drawer').hidden=false;
+ $('#menuBtn').setAttribute('aria-expanded','true');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('drawer-open')))};
+const closeDrawer=()=>{
+ document.body.classList.remove('drawer-open');
+ $('#menuBtn').setAttribute('aria-expanded','false');
+ clearTimeout(drawerHideTimer);
+ drawerHideTimer=setTimeout(()=>{
+  if(!document.body.classList.contains('drawer-open')&&innerWidth<920)$('#drawer').hidden=true},300)};
+$('#menuBtn').onclick=openDrawer;
+$('#closeDrawer').onclick=closeDrawer;
+$('#backdrop').onclick=closeDrawer;
+/* nút Tạo video ở thanh dưới: mở menu, cuộn tới và làm nổi bật mục Video
+   để Boss tự bấm tạo/chia sẻ trong đó, không tạo video ngay */
+$('#videoBtn').onclick=()=>{
+ if(busy)return;
+ openDrawer();
+ const sec=$('#videoSection');
+ setTimeout(()=>{
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+  sec.classList.add('flash');
+  clearTimeout(videoFlashTimer);
+  videoFlashTimer=setTimeout(()=>sec.classList.remove('flash'),1900)},90)};
+let drawerStart=null;
+$('#drawer').addEventListener('pointerdown',e=>{drawerStart={x:e.clientX,y:e.clientY}});
+$('#drawer').addEventListener('pointermove',e=>{
+ if(drawerStart&&drawerStart.x-e.clientX>64&&Math.abs(e.clientY-drawerStart.y)<80){
+  closeDrawer();drawerStart=null}});
+$('#drawer').addEventListener('pointerup',()=>{drawerStart=null});
+$('#drawer').addEventListener('pointercancel',()=>{drawerStart=null});
+function fitPitch(){
+ const wrap=$('#pitchwrap');if(!wrap)return;
+ const w=Math.max(220,wrap.clientWidth),h=Math.max(300,wrap.clientHeight),
+       scale=Math.min(w/768,h/1140),
+       wpx=Math.floor(768*scale)+'px',hpx=Math.floor(1140*scale)+'px';
+ if(cv.style.width!==wpx||cv.style.height!==hpx){
+  cv.style.width=wpx;cv.style.height=hpx;cvRect=null}}
+window.addEventListener('resize',()=>{cvRect=null;fitPitch()});
+window.addEventListener('orientationchange',()=>setTimeout(fitPitch,80));
+if(window.visualViewport)visualViewport.addEventListener('resize',fitPitch);
 /* ===== khởi động ===== */
 teams();list();
 history=[snapshot()];hi=0;
-ui();
-if(document.fonts){document.fonts.addEventListener('loadingdone',paint);document.fonts.ready.then(draw)}
+fitPitch();ui();requestAnimationFrame(fitPitch);
+if(document.fonts){
+ const fontReady=()=>{pitchKey='';labelCache.clear();paint()};
+ document.fonts.addEventListener('loadingdone',fontReady);
+ document.fonts.ready.then(fontReady)}
 </script>
